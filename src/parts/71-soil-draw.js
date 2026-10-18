@@ -32,7 +32,13 @@ function soilRender() {
   const surf = () => { c.beginPath(); c.moveTo(X(G.x0 + i0 * SOIL_DX), V.H + 4); for (let i = i0; i <= i1; i++) c.lineTo(X(G.x0 + i * SOIL_DX), Y(G.h[i])); c.lineTo(X(G.x0 + i1 * SOIL_DX), V.H + 4); c.closePath(); };
   // 黃土：照現在的地面剪下剖面圖
   c.save(); surf(); c.clip(); c.drawImage(soilStrata(), 0, 0);
-  // 新挖出來的地方：表面那一層顏色深一點、濕一點（越深的坑越暗）
+  // 底下的岩層（深灰褐色，一道一道裂紋）
+  c.beginPath(); c.moveTo(X(G.x0 + i0 * SOIL_DX), V.H + 4); for (let i = i0; i <= i1; i++) c.lineTo(X(G.x0 + i * SOIL_DX), Y(G.bed[i])); c.lineTo(X(G.x0 + i1 * SOIL_DX), V.H + 4); c.closePath();
+  c.fillStyle = lg(c, 0, Y(3), 0, V.H, [0, '#7a6a5e', 0.4, '#5e5048', 1, '#3a302a']); c.fill();
+  c.strokeStyle = 'rgba(30,22,18,.5)'; c.lineWidth = Math.max(1, s * 0.12);
+  { const R = mkRand(3132); for (let k = 0; k < 40; k++) { const x = xa + R() * (xb - xa), by = soilBedY(x) - 0.5 - R() * 3; c.beginPath(); c.moveTo(X(x), Y(by)); c.lineTo(X(x + (R() - 0.5) * 2), Y(by - 0.8 - R())); c.lineTo(X(x + (R() - 0.5) * 3), Y(by - 1.6 - R() * 1.5)); c.stroke(); } }
+  c.beginPath(); c.moveTo(X(G.x0 + i0 * SOIL_DX), Y(G.bed[i0])); for (let i = i0; i <= i1; i++) c.lineTo(X(G.x0 + i * SOIL_DX), Y(G.bed[i])); c.strokeStyle = 'rgba(40,30,24,.7)'; c.lineWidth = Math.max(1, s * 0.22); c.stroke();
+  // 新挖出來的地方：表面那一層顏色深一點、濕一點（挖到岩層的地方也看得到一層碎土）
   c.beginPath(); let open = false;
   for (let i = i0; i <= i1; i++) {
     const x = G.x0 + i * SOIL_DX, d = G.h0[i] - G.h[i];
@@ -41,12 +47,6 @@ function soilRender() {
   }
   c.strokeStyle = 'rgba(110,62,30,.55)'; c.lineWidth = s * 1.1; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke();
   c.strokeStyle = 'rgba(70,40,20,.35)'; c.lineWidth = s * 0.45; c.stroke();
-  // 底下的岩層（深灰褐色，一道一道裂紋）
-  c.beginPath(); c.moveTo(X(G.x0 + i0 * SOIL_DX), V.H + 4); for (let i = i0; i <= i1; i++) c.lineTo(X(G.x0 + i * SOIL_DX), Y(G.bed[i])); c.lineTo(X(G.x0 + i1 * SOIL_DX), V.H + 4); c.closePath();
-  c.fillStyle = lg(c, 0, Y(3), 0, V.H, [0, '#7a6a5e', 0.4, '#5e5048', 1, '#3a302a']); c.fill();
-  c.strokeStyle = 'rgba(30,22,18,.5)'; c.lineWidth = Math.max(1, s * 0.12);
-  { const R = mkRand(3132); for (let k = 0; k < 40; k++) { const x = xa + R() * (xb - xa), by = soilBedY(x) - 0.5 - R() * 3; c.beginPath(); c.moveTo(X(x), Y(by)); c.lineTo(X(x + (R() - 0.5) * 2), Y(by - 0.8 - R())); c.lineTo(X(x + (R() - 0.5) * 3), Y(by - 1.6 - R() * 1.5)); c.stroke(); } }
-  c.beginPath(); c.moveTo(X(G.x0 + i0 * SOIL_DX), Y(G.bed[i0])); for (let i = i0; i <= i1; i++) c.lineTo(X(G.x0 + i * SOIL_DX), Y(G.bed[i])); c.strokeStyle = 'rgba(40,30,24,.7)'; c.lineWidth = Math.max(1, s * 0.22); c.stroke();
   c.restore();
   // 地面的邊：沒動過的地方一層草（零零星星的草叢），挖過的地方是碎土
   c.lineJoin = 'round';

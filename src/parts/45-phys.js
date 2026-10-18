@@ -53,7 +53,8 @@ function physNew() {
   const world = new PL.World({ gravity: { x: 0, y: -GRAV }, allowSleep: true });
   PH.world = world; PH.imp.length = 0; PH.impN = 0; PH.kill.length = 0; PH.killJ.length = 0; PH.reJ.length = 0; PH.stepId = 0; PH.inStep = false;
   const g = world.createBody({ type: 'static' }); PH.ground = g;
-  for (const [xa, xb] of terrainRuns()) {
+  if (S.soil) soilChains(g);          // 第三十一關：地面是挖得動的土（54-soil 自己記著這幾條，挖過再換掉）
+  else for (const [xa, xb] of terrainRuns()) {
     const pts = [{ x: xa, y: -120 }, { x: xa, y: groundYRaw(xa) }];
     for (const p of (S.gpts || [])) if (p[0] > xa + 0.05 && p[0] < xb - 0.05) pts.push({ x: p[0], y: p[1] });
     pts.push({ x: xb, y: groundYRaw(xb) }, { x: xb, y: -120 });
@@ -672,6 +673,7 @@ function physExplode(x, y, w, side, mass, flag, hit, vx, vy) {
   }
   if (kind === K_ZAP || zapc) lightning(x, y, mul, side);
   if (S.soil) soilBlast(x, y, r, w, mass);          // 第三十一關：炸到地面就挖出坑
+  if (S.floes) floeBlast(x, y, r, w, side, mass, vx);          // 第三十四關：把整塊浮冰往外推
   ev('boom', x, y, r, w.i, side, mass + ((flag & F_FIRE) ? 100 : 0));
   armsDone(x, y, side, dacc0);
 }

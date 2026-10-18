@@ -162,9 +162,16 @@ const WL = [
   { id: 'torp', n: 1, gap: 0, dmg: 30, r: 3.6, J: 720, ud: 18, kind: K_HEAVY, gk: 0.55, torp: 1 },
   { id: 'mine', n: 1, gap: 0, dmg: 6, r: 0, J: 0, ud: 8, kind: K_BLAST, mine: 1, ai: { dmg: 40, r: 4.4, ud: 24 } },
   { id: 'mineboom', dmg: 40, r: 4.4, J: 900, ud: 26, kind: K_HEAVY },
-  { id: 'buoy', n: 1, gap: 0, dmg: 6, r: 1.6, J: 80, ud: 6, kind: K_BLAST, buoy: { F: 1.6, t: 2.2 }, ai: { dmg: 34, r: 2, ud: 14 } }
+  { id: 'buoy', n: 1, gap: 0, dmg: 6, r: 1.6, J: 80, ud: 6, kind: K_BLAST, buoy: { F: 1.6, t: 2.2 }, ai: { dmg: 34, r: 2, ud: 14 } },
+  /* ---- 第六篇第二批（54-simul） ----
+     burst 攔截彈：飛過敵方砲彈旁邊（R 以內）就炸開，附近的敵方砲彈一起炸掉（只有兩邊同時開火的時候碰得到）
+     smoke 煙幕彈：落點冒出一團煙（R 多大、撐幾回合），被罩住的那一邊下一輪看不清楚 */
+  { id: 'burst', n: 2, gap: 0.22, dmg: 9, r: 2.4, J: 160, ud: 9, kind: K_BLAST, burst: { R: 4.6 } },
+  { id: 'smoke', n: 1, gap: 0, dmg: 6, r: 2.0, J: 90, ud: 6, kind: K_BLAST, smoke: { R: 8.5, life: 1 }, ai: { dmg: 16, r: 3, ud: 8 } },
+  // impact 衝擊彈（第三十四關，54-floe）：傷害小，推城的力道是一般砲彈的 push 倍
+  { id: 'impact', n: 1, gap: 0, dmg: 12, r: 3.2, J: 1200, ud: 12, kind: K_HEAVY, push: 1.8 }
 ];
-const WPN = {}; WL.forEach((w, i) => { w.i = i; WPN[w.id] = w; if (w.chain || w.drill || w.stick || w.pierce || w.hook || w.warp || w.seed || w.boom || w.mole || w.stake || w.flare || w.grav || w.slab || w.pour || w.shove || w.swivel || w.decoy || w.anchor || w.net || w.ram || w.ladder || w.alter || w.mirage || w.starmark || w.soil || w.mine || w.buoy) w.special = 1; });          // special：打到東西時有自己的打法（51-arms 的 armsHit、54-craft 的 craftHit）
+const WPN = {}; WL.forEach((w, i) => { w.i = i; WPN[w.id] = w; if (w.chain || w.drill || w.stick || w.pierce || w.hook || w.warp || w.seed || w.boom || w.mole || w.stake || w.flare || w.grav || w.slab || w.pour || w.shove || w.swivel || w.decoy || w.anchor || w.net || w.ram || w.ladder || w.alter || w.mirage || w.starmark || w.soil || w.mine || w.buoy || w.smoke) w.special = 1; });          // special：打到東西時有自己的打法（51-arms 的 armsHit、54-craft 的 craftHit）
 
 /* 兵種。w 用哪種砲彈；flak 防空（每一輪射下幾發飛過來的砲彈）；bal 放轟炸氣球 */
 const UNIT = {
@@ -225,10 +232,14 @@ const UNIT = {
   torper: { name: '魚雷兵', w: 'torp', hp: 100, craft: 1, blurb: '魚雷自己推著走：水裡別的砲彈都被水阻拖慢、被海流推偏，只有魚雷又遠又準' },
   miner: { name: '水雷兵', w: 'mine', hp: 95, craft: 1, blurb: '水雷落在哪裡就停在那裡，過一下開始往上浮，碰到上面的樓板、屋頂、兵就炸：丟進敵城的房間裡，從底下炸樓板（直接打中敵兵當場炸）' },
   floater: { name: '浮囊兵', w: 'buoy', hp: 95, craft: 1, blurb: '浮囊綁在打到的磚或敵兵身上，把它往上拔出城（兩秒多浮囊就破）：拔走撐著樓板的那一塊、把兵拔出城外' },
+  interceptor: { name: '攔截兵', w: 'burst', hp: 100, craft: 1, blurb: '一輪兩發攔截彈：兩邊同時開火的時候，飛過敵方砲彈旁邊就炸開，把附近的敵方砲彈一起炸掉（沒碰到就在落點小小一炸）' },
+  smoker: { name: '煙幕兵', w: 'smoke', hp: 95, craft: 1, blurb: '煙幕彈落地冒出一大團煙：被罩住的那一邊下一輪看不清楚（瞄準線只剩一小截、手抖加倍）' },
+  pusher: { name: '衝擊兵', w: 'impact', hp: 105, craft: 1, blurb: '衝擊彈傷害不大，可是一炸就把整座敵城連浮冰往後推一大段：把敵城推出冰面，整座翻進冰湖' },
+  anchorman: { name: '冰錨兵', w: null, hp: 115, craft: 1, brace: 0.8, blurb: '不開火：你每一輪開火時，他打下一根冰錨，把自己的浮冰往前拉回來一段，這一回合也比較推不動' },
   drum: { name: '震地鼓手', w: 'stake', hp: 105, craft: 1, blurb: '先把鼓樁打進敵城或城前的地上；之後你每一輪開火，他擂一次鼓，每根鼓樁震一圈：底層的磚、兵都受傷，流沙上的城陷得更快' }
 };
 // 演武場選兵用的順序：第一到三篇的十八種（魔王不算），再接第四篇的新兵
-const UNIT_LIST = ['rocket', 'bolt', 'bomb', 'fire', 'ice', 'zap', 'flak', 'bal', 'stone', 'chain', 'drill', 'cluster', 'sapper', 'magnet', 'wind', 'acid', 'sniper', 'eng', 'hook', 'weight', 'warp', 'mirror', 'vine', 'axe', 'mole', 'drum', 'flare', 'glider', 'antigrav', 'time', 'press', 'rivet', 'jar', 'oilpot', 'alch', 'shove', 'swivel', 'decoy', 'boost', 'anchor', 'net', 'ram', 'ladder', 'alter', 'mirage', 'star', 'digger', 'rammer', 'torper', 'miner', 'floater'];
+const UNIT_LIST = ['rocket', 'bolt', 'bomb', 'fire', 'ice', 'zap', 'flak', 'bal', 'stone', 'chain', 'drill', 'cluster', 'sapper', 'magnet', 'wind', 'acid', 'sniper', 'eng', 'hook', 'weight', 'warp', 'mirror', 'vine', 'axe', 'mole', 'drum', 'flare', 'glider', 'antigrav', 'time', 'press', 'rivet', 'jar', 'oilpot', 'alch', 'shove', 'swivel', 'decoy', 'boost', 'anchor', 'net', 'ram', 'ladder', 'alter', 'mirage', 'star', 'digger', 'rammer', 'torper', 'miner', 'floater', 'interceptor', 'smoker', 'pusher', 'anchorman'];
 const UNIT_OLD = 18;          // 前三篇的兵有幾種（演武場的軍牌上，後面的標「新」）
 Object.keys(UNIT).forEach((k) => { UNIT[k].id = k; });
 
@@ -774,6 +785,27 @@ const CASTLES = {
     'S5SS...SS6S',
     '###########'] },
   REEF: { skin: 'coral', map: ['  AA  ', ' AAAA ', 'AAAAAA'] },          // 第三十二關：中間的珊瑚礁（打不壞）
+  /* 第三十三關：雙城齊發。長城上的關樓：頂樓一間（1、2 號），兩側的城垛上各站一個（3、4 號，前後有垛口擋著），底下兩側的城洞（5、6 號），中間一間挑高的門洞 */
+  WALLGATE: { skin: 'wall', gf: 1, nofound: 1, wch: { '=': 0.6 }, map: [
+    '   ^^^^^   ',
+    '   S1.2S   ',
+    'm3m_____m4m',
+    'SSSS...SSSS',
+    '===S...S===',
+    'S.SS...SS.S',
+    'S5SS...SS6S',
+    '###########'] },
+  WALLMID: { skin: 'wall', map: [' AAAA ', 'AAAAAA'] },          // 第三十三關：中間一段打不壞的長城
+  /* 第三十四關：冰湖推城。蓋在浮冰上的雪堡：頂樓一間（1、2 號），兩側的箭樓（3、4 號），底下兩側的營房（5、6 號），中間一間挑高的大廳 */
+  FLOEFORT: { skin: 'snowfort', gf: 1, nofound: 1, wch: { '=': 0.6 }, map: [
+    '  ^^^^^^^  ',
+    '  S1...2S  ',
+    '  _______  ',
+    'S3SS...SS4S',
+    '===S...S===',
+    'S.SS...SS.S',
+    'S5SS...SS6S',
+    '###########'] },
   // 第二十三關：戰場中間一塊黑黝黝的大岩石（打不壞）
   NIGHTROCK: { skin: 'night', map: ['  AA  ', ' AAAA ', 'AAAAAA'] },
   // 第十七關：中間的礦脈（一塊一塊的岩石疊成小山，打得碎：越打越低，上層慢慢露出來）

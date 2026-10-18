@@ -454,15 +454,31 @@ function fxOn(t, a, b, c, d, e, f) {
       break;
     }
     case 'soildig': burst(P_DUST, a, b + 0.4, 4, 8, 0.6, 1.4, C_SAND, 3); sfx('dig'); break;
-    case 'tamp': { for (let k = 0; k < 10; k++) part(P_DUST, a + rndS() * 4, b + 0.3, rndS() * 7, 1 + Math.random() * 2, 0.9, 1.6, C_SAND); ring(a, b + 0.2, 0.6, 4.5, 0.35, '#e8c88a', 0.5); sfx('thud'); if (S.state === 'play' && d > 1 && thr('tamp' + c, 900)) pop(a, b + 3, c === 0 ? '夯土！地基填回來了' : '敵軍把城腳填回去了', c === 0 ? '#ffe9b0' : '#ff9a8a', 2.4, 1.0); break; }
+    case 'tamp': { for (let k = 0; k < 10; k++) part(P_DUST, a + rndS() * 4, b + 0.3, rndS() * 7, 1 + Math.random() * 2, 0.9, 1.6, C_SAND); ring(a, b + 0.2, 0.6, 4.5, 0.35, '#e8c88a', 0.5); sfx('thud'); if (S.state === 'play' && d > 1 && thr('tamp' + c, 900)) pop(a, b + 3, e ? (c === 0 ? '夯土！城前堆起土堤' : '敵軍在城前堆土堤') : (c === 0 ? '夯土！地基填回來了' : '敵軍把城腳填回去了'), c === 0 ? '#ffe9b0' : '#ff9a8a', 2.4, 1.0); break; }
     // ---- 第六篇第一批：海底龍宮（54-deep） ----
-    case 'current': if (S.state === 'play' && (a || b)) pop(MID, 26, '海流：上層' + (a < 0 ? '←' : '→') + Math.abs(a) + '　下層' + (b < 0 ? '←' : '→') + Math.abs(b), '#bff0ff', 2.6, 1.6); break;
+    case 'current': if (S.state === 'play' && S.round > 1 && (a || b)) pop(MID, 26, '海流：上層' + (a < 0 ? '←' : '→') + Math.abs(a) + '　下層' + (b < 0 ? '←' : '→') + Math.abs(b), '#bff0ff', 2.6, 1.6); break;
     case 'minein': burst(P_BUBBLE, a, b, 5, 5, 0.6, 0.3, C_WHITE, 3); sfx('tink'); break;
     case 'minepop': burst(P_BUBBLE, a, b, 8, 6, 0.8, 0.4, C_WHITE, 4); sfx('pop'); break;
     case 'mineboom': if (S.state === 'play' && thr('mineb' + c, 700)) pop(a, b + 3, c === 0 ? '水雷從底下炸開！' : '敵軍的水雷炸了', c === 0 ? '#ffe14a' : '#ff9a8a', 2.5, 1.0); break;
     case 'floatin': ring(a, b, 0.4, 3, 0.3, '#e8fbff', 0.4); burst(P_BUBBLE, a, b, 8, 6, 0.7, 0.35, C_WHITE, 4); sfx('pop'); if (S.state === 'play' && thr('fl' + c, 700)) pop(a, b + 3, d ? (c === 0 ? '把敵兵拔出城！' : '敵軍把你的兵拔走') : (c === 0 ? '浮囊！往上拔' : '敵軍的浮囊'), c === 0 ? '#ffe14a' : '#ff9a8a', 2.4, 1.0); break;
     case 'floatpop': burst(P_BUBBLE, a, b, 12, 9, 0.9, 0.45, C_WHITE, 6); sfx('pop'); break;
     case 'floatmiss': burst(P_BUBBLE, a, b, 4, 5, 0.5, 0.3, C_WHITE, 3); break;
+    // ---- 第六篇第二批：雙城齊發（54-simul） ----
+    case 'clash': ring(a, b, 0.4, 4.2, 0.3, '#fff4c8', 0.6); burst(P_SPARK, a, b, 14, 22, 0.45, 0.6, C_WHITEHOT); lightAdd(a, b, 5, C_GOLD, 0.6, 0.2); sfx('crack'); if (S.state === 'play' && thr('clash', 900)) pop(a, b + 2.5, '半空對撞！', '#fff4c8', 2.4, 0.9); break;
+    case 'clashpop': burst(P_SPARK, a, b, 6, 14, 0.3, 0.45, C_WHITEHOT); ring(a, b, 0.3, 2.2, 0.2, '#ffe8a0', 0.4); break;
+    case 'intercept': ring(a, b, 0.6, 5, 0.35, c === 0 ? '#bfe0ff' : '#ffb0a0', 0.6); if (d > 0) { sfx('flak'); if (S.state === 'play' && thr('icp' + c, 700)) pop(a, b + 3, c === 0 ? '攔下 ' + d + ' 發！' : '敵軍攔下 ' + d + ' 發', c === 0 ? '#ffe14a' : '#ff9a8a', 2.5, 1.0); } break;
+    case 'smoke': for (let k = 0; k < (FX.low ? 6 : 14); k++) part(P_SMOKE, a + rndS() * 5, b + rndS() * 3, rndS() * 4, 1 + Math.random() * 2, 1.6 + Math.random(), 2.6 + Math.random() * 2, C_WHITE); sfx('whoosh'); break;
+    case 'smokeoff': for (let k = 0; k < 6; k++) part(P_SMOKE, a + rndS() * 6, b + rndS() * 3, rndS() * 3, 2, 1.2, 2.4, C_WHITE); break;
+    case 'simulfire': shake(0.3); break;
+    // ---- 第六篇第二批：冰湖推城（54-floe） ----
+    case 'floeslide': burst(P_SHARD, a, b - 1.2, 6, 8, 0.5, 0.35, C_ICE, 3); burst(P_DUST, a, b - 1.2, 4, 4, 0.7, 1.2, C_WHITE, 1); if (thr('fslide', 400)) sfx('creak'); break;
+    case 'floemove': if (S.state === 'play' && thr('fmove' + c, 600)) pop(a, b + 2.4, d > 0 ? (c === 0 ? '我方被推退 ' : '敵城被推退 ') + d.toFixed(1) + ' 公尺' : (c === 0 ? '冰錨拉回 ' : '敵軍拉回 ') + (-d).toFixed(1) + ' 公尺', d > 0 ? (c === 0 ? '#ff9a8a' : '#ffe14a') : '#bfe8ff', 2.3, 1.1); break;
+    case 'floeedge': sfx('warn'); if (S.state === 'play') pop(a + (c === 0 ? 4 : -4), b + 4, c === 0 ? '快被推下冰湖了！' : '敵城快掉進冰湖了！', c === 0 ? '#ff7a6a' : '#ffe14a', 2.8, 1.6); break;
+    case 'floesink': slowmo(0.35, 1.4, true); shake(1.4); flash(0.2, '#e8f6ff'); sfx('crack'); sfx('splash'); sfx('collapse');
+      for (let k = 0; k < (FX.low ? 14 : 30); k++) part(P_SHARD, a + rndS() * 16, b + Math.random() * 2, rndS() * 14, 6 + Math.random() * 16, 0.9 + Math.random() * 0.6, 0.4 + Math.random() * 0.5, k & 1 ? C_ICE : C_WHITE);
+      for (let k = 0; k < (FX.low ? 6 : 14); k++) part(P_SMOKE, a + rndS() * 14, b + 1, rndS() * 4, 2 + Math.random() * 3, 1.4, 2.4 + Math.random() * 2, C_WHITE);
+      if (S.state === 'play') pop(a, b + 8, c === 0 ? '我方的城翻進冰湖了！' : '敵城整座翻進冰湖！', c === 0 ? '#ff7a6a' : '#ffe14a', 3.4, 2.0); break;
+    case 'icebrace': { const gy = floeGY() + 0.3; burst(P_SHARD, d, gy, 8, 10, 0.5, 0.4, C_ICE, 4); ring(d, gy, 0.4, 2.6, 0.3, '#e8f6ff', 0.5); if (thr('ibr', 300)) sfx('clank'); if (S.state === 'play' && c === 0 && thr('ibrp', 900)) pop(a, b + 3, '冰錨！浮冰拉回來', '#bfe8ff', 2.2, 0.9); break; }
     // ---- 第五篇第三批：三重城（54-siege） ----
     case 'siegeclear': slowmo(0.3, 1.4, true); shake(1.6); flash(0.25, '#fff6d8'); sfx('collapse'); camFocus(b, c, 1.12, 2.2); break;
     case 'siegepick': ring(b, c, 2, 12, 0.5, '#ffe08a', 0.7); burst(P_SPARK, b, c, 18, 20, 0.6, 0.6, C_GOLD); if (a === 'repair') pop(b, c + 6, '攻城車修好了', '#bfe0ff', 3, 1.4); else if (a === 'reinforce') pop(b, c + 6, '援軍到了', '#bfe0ff', 3, 1.4); else if (a === 'powder') pop(b, c + 6, '火藥加量 ×1.2', '#ffe14a', 3, 1.4); else if (a === 'drums') pop(b, c + 6, '戰鼓！連珠、護罩充滿', '#ffe14a', 3, 1.4); else if (a === 'armor') pop(b, c + 6, '包上鐵皮了', '#cfe0ff', 3, 1.4); sfx('star', 2); break;

@@ -40,6 +40,8 @@ const SKINS = {
   // 第六篇
   loess: { stone: ['#ecd2a0', '#d0ae74', '#a07e4c', '#6e5432'], wood: ['#9a6a3c', '#76502a', '#4a3016'], roof: ['#73adff', '#2f6fe0', '#1a429c'], iron: ['#a8a296', '#7a7468', '#4a463e'], panel: ['#4a3420', '#382718'], ink: '#24170c', trim: '#ffe08a', flag: '#dc3a2e', flagDk: '#8f1418' },
   coral: { stone: ['#f8e6e0', '#e6c0b6', '#bc8e86', '#8a5e58'], wood: ['#4ab0a4', '#2e867c', '#1a5852'], roof: ['#73adff', '#2f6fe0', '#1a429c'], iron: ['#b8c8d0', '#86a0aa', '#4e6a76'], panel: ['#123448', '#0c2636'], ink: '#081a26', trim: '#ffe08a', flag: '#dc3a2e', flagDk: '#8f1418' },
+  wall: { stone: ['#d8d2c6', '#ada598', '#7c7468', '#565048'], wood: ['#b04a32', '#863422', '#541e12'], roof: ['#73adff', '#2f6fe0', '#1a429c'], iron: ['#a8a69e', '#7a786e', '#4a4840'], panel: ['#3a2a22', '#2a1e18'], ink: '#1c1410', trim: '#ffd27a', flag: '#dc3a2e', flagDk: '#8f1418' },
+  snowfort: { stone: ['#eef2f6', '#c8d0da', '#929eb0', '#66728a'], wood: ['#8a6a4a', '#664c32', '#40301e'], roof: ['#73adff', '#2f6fe0', '#1a429c'], iron: ['#b0bccc', '#7e8ca0', '#4e5a70'], panel: ['#26303e', '#1c242e'], ink: '#121820', trim: '#ffe08a', flag: '#dc3a2e', flagDk: '#8f1418' },
   dune: { stone: ['#f4dcaa', '#ddb878', '#b08850', '#7a5a30'], wood: ['#a8784a', '#7e5630', '#4e3418'], roof: ['#3aa0a0', '#22787a', '#14504f'], iron: ['#c4a46c', '#957844', '#5e4826'], panel: ['#3a2814', '#2a1c0c'], ink: '#24160a', trim: '#ffd27a', flag: '#dc3a2e', flagDk: '#8f1418' }
 };
 // 每一關雙方的城樓一模一樣，只有屋瓦和旗子分顏色：我方藍、敵方紅（藍圖的外觀名稱後面接 @0、@1）

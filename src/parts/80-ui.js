@@ -323,9 +323,11 @@ const LOSE_TIPS_LV = [
   ['紅色虛線落在你城上的那幾個敵兵最要緊：先把他們打倒，那幾發就不會來。', '推擊手把預告好的敵兵推開，他會照原本的角度從新的位置打：推到城的邊上、推下城，紅線就跟著偏掉。', '敵軍的齒輪砲台每一輪都會轟你：打它齒輪的上緣讓砲口往上抬，抬過頭就砸它自己的城。轉向術士炸到敵軍的砲台一次抬兩格，炸到自己的砲台把它轉回原位。'],
   ['太空裡重力小，砲彈飛得又平又遠；經過中間的衛星會被吸彎（太靠近就撞上去），虛線已經把它算進去了。', '推進兵的砲彈飛到一半，點一下畫面就往前猛衝：本來打不到的落點，加速一下就到了。', '引力錨釘在敵城上會把附近的磚往它那邊吸，整片城歪掉、垮下來；拖網網到的磚和兵會被拖出城外，掉進太空。'],
   ['你的攻城車要撐過三座城：前哨別打太久，留著力氣；挑卡的時候城防低就選「整修攻城車」，兵倒了就選「援軍」。', '衝車兵的撞木瞄敵城前面的地上就好：它會沿著地面滾過去，撞城腳上面那一塊，城牆、門樓最怕它。', '敵軍的變材術士會把你的石頭、鐵變成木頭，他們的火油兵接著就燒：挑「包鐵」把木頭全部包上鐵皮。'],
-  ['魔君每回合先預告他的砲擊（紅線、紅圈）：鏡影兵把鏡子擺在紅線經過的路上，砲彈就彈回他的城。', '天秤舉起來的那一回合，結束前開護罩：天秤審判會把兩邊的城防拉成一樣，你的城比他好就會被削掉一截。', '乾坤倒轉預告的那一回合開護罩：天地倒轉，沒罩住的城被拋起來再摔下去。']
+  ['魔君每回合先預告他的砲擊（紅線、紅圈）：鏡影兵把鏡子擺在紅線經過的路上，砲彈就彈回他的城。', '天秤舉起來的那一回合，結束前開護罩：天秤審判會把兩邊的城防拉成一樣，你的城比他好就會被削掉一截。', '乾坤倒轉預告的那一回合開護罩：天地倒轉，沒罩住的城被拋起來再摔下去。'],
   ['挖城腳要挖在城的一頭：坑在哪一邊，整座城就往哪一邊歪。全隊瞄同一個落點，崩土兵越多坑越大。', '你的城腳被挖空了：夯土兵每一輪開火時把土夯回去，別讓他先倒下。', '中間的土塬擋住平射：打不到敵城時，先把土塬削低，或高高地吊過去。'],
-  ['水裡飛不遠：力道要比平常大，瞄準線已經把水阻和海流算進去了，照虛線打。', '水雷要丟進敵城的房間裡（或貼著牆落下），它往上浮碰到樓板才炸；落在屋頂上會浮走。', '浮囊拔的是一塊磚：瞄撐著樓板、屋頂的那幾塊，拔走了上面整片跟著垮。']
+  ['水裡飛不遠：力道要比平常大，瞄準線已經把水阻和海流算進去了，照虛線打。', '水雷要丟進敵城的房間裡（或貼著牆落下），它往上浮碰到樓板才炸；落在屋頂上會浮走。', '浮囊拔的是一塊磚：瞄撐著樓板、屋頂的那幾塊，拔走了上面整片跟著垮。'],
+  ['兩邊同時開火：敵軍連珠集滿的那一輪，開火之前先開護罩。', '攔截兵的攔截彈會把飛過來的敵方砲彈炸掉：敵軍火力強的時候多帶攔截兵。', '被煙罩住看不清楚的那一輪，照上一輪的落點（白色小點）調一點點就好。'],
+  ['浮冰旁邊的數字是離紅線還有幾公尺：一輪推不到兩公尺多，敵城剩三公尺以內的時候，全隊往同一側猛打。', '先打倒敵軍的冰錨兵：他站著，整塊浮冰都比較推不動，每一輪還會被拉回來一段。', '你的城快被推過紅線的那一輪，先開護罩：護罩擋下來的砲彈推不動城。']
 ];
 function showResult(won, st) {
   $('cards').hidden = true;          // 第二十九關：挑卡的時候分出勝負（火燒死最後一個兵）
@@ -413,12 +415,12 @@ function hudUpdate() {
     else {
       el.hidden = false;
       el.className = 'chamfer ' + (tk === 'hz' || envT ? 'hz' : S.turn === 0 ? 'me' : 'foe') + (mine ? ' go' : '') + (S.turn === 1 && S.phase === 'aim' && (em || S.team[1].ult.armed) ? ' warn' : '');
-      el.textContent = envT ? (envT === 'surge' ? '暴潮！' : envT === 'lava' ? '岩漿上漲' : envT === 'pass' ? (S.pass.kind === 'tunnel' ? '進隧道' : S.pass.outKind === 'tunnel' ? '出隧道' : '路邊換景') : envT === 'saw' ? '天秤傾斜' : envT === 'up' ? '漲潮' : '退潮') : tk === 'hz' ? (S.lv.rocks && S.lv.rocks.sym ? '火山彈！' : '落石！') : S.phase === 'cards' ? '攻下了！挑一張卡' : S.phase === 'advance' ? '攻城車推進中…' : S.phase === 'build' ? (bt === ':f' ? '磚組落下中…' : S.turn === 0 ? '築城：左右拖、點一下轉向、按「放下」' + (bt ? '（' + bt.slice(1) + '）' : '') : '敵軍築城中') : S.phase === 'aim' ? (S.turn === 0 ? '輪到你：拖曳瞄準，放開發射' : S.team[1].ult.armed ? '敵軍連珠砲上膛！' : em ? '敵軍的砲彈會穿過' + (S.lv.boss ? '聖光符' : '倍增符') + '：×' + em + '！' : '敵軍瞄準中') : (S.turn === 0 ? '我方砲擊' : '敵軍砲擊');
+      el.textContent = envT ? (envT === 'surge' ? '暴潮！' : envT === 'lava' ? '岩漿上漲' : envT === 'pass' ? (S.pass.kind === 'tunnel' ? '進隧道' : S.pass.outKind === 'tunnel' ? '出隧道' : '路邊換景') : envT === 'saw' ? '天秤傾斜' : envT === 'up' ? '漲潮' : '退潮') : tk === 'hz' ? (S.lv.rocks && S.lv.rocks.sym ? '火山彈！' : '落石！') : S.phase === 'cards' ? '攻下了！挑一張卡' : S.phase === 'advance' ? '攻城車推進中…' : S.phase === 'build' ? (bt === ':f' ? '磚組落下中…' : S.turn === 0 ? '築城：左右拖、點一下轉向、按「放下」' + (bt ? '（' + bt.slice(1) + '）' : '') : '敵軍築城中') : S.phase === 'aim' ? (S.turn === 0 ? (S.lv.simul ? '雙方同時開火：拖曳瞄準，放開發射' : '輪到你：拖曳瞄準，放開發射') : S.team[1].ult.armed ? '敵軍連珠砲上膛！' : em ? '敵軍的砲彈會穿過' + (S.lv.boss ? '聖光符' : '倍增符') + '：×' + em + '！' : '敵軍瞄準中') : (S.lv.simul ? '雙方砲擊！' : S.turn === 0 ? '我方砲擊' : '敵軍砲擊');
     }
   }
   const fk = (mine ? 1 : 0) + (bld ? 2 : 0); if (fk !== HUD.fire) { HUD.fire = fk; const bf = $('btnFire'); bf.classList.toggle('ready', !!mine); bf.classList.toggle('btn-gold', !!mine); bf.firstElementChild.textContent = bld ? '放下' : '發射'; bf.setAttribute('aria-label', bld ? '放下磚組' : '發射'); }
   const sawK = S.saw ? Math.round(sawAngle() * 180 / Math.PI) : S.aerie ? aerieLifts() * 2 + (S.aerie.charge ? 1 : 0) : S.sand ? Math.round((sandDepth(0) + sandDepth(1) * 100) * 10) : 0;          // 天秤歪的角度、要塞的晶石和主砲、流沙陷的深度變了也要重寫
-  if (S.round !== HUD.round || sawK !== HUD.sawK) { HUD.round = S.round; HUD.sawK = sawK; $('roundTxt').textContent = S.siege ? '第' + numZh(S.siege.stage + 1) + '座' + (S.round > 0 ? '・第' + (S.round - S.siege.r0 + 1) + '回合' : '') : S.round > 0 ? (S.lv.tide || S.lv.pass || S.saw || S.lv.arches || S.sand || S.aerie || S.lv.night ? '第' + S.round + '回合' : '第 ' + S.round + ' 回合') + (S.lv.tide ? '・' + TIDE_NAME[tideNow()] : S.pass && S.pass.kind === 'tunnel' ? '・隧道' : S.saw ? '・' + sawTxt() : S.lv.arches ? '・古門通往' + ARCH_NAME[archNext(S.round)] : S.sand ? '・陷沙 我' + sandDepth(0).toFixed(1) + '／敵' + sandDepth(1).toFixed(1) + '公尺' : S.aerie ? '・浮空晶石 ' + aerieLifts() + '／4' + (S.aerie.charge ? '・主砲充能' : '') : S.lv.night ? '・無月' : '') : ''; }
+  if (S.round !== HUD.round || sawK !== HUD.sawK) { HUD.round = S.round; HUD.sawK = sawK; $('roundTxt').textContent = S.siege ? '第' + numZh(S.siege.stage + 1) + '座' + (S.round > 0 ? '・第' + (S.round - S.siege.r0 + 1) + '回合' : '') : S.round > 0 ? (S.lv.tide || S.lv.pass || S.saw || S.lv.arches || S.sand || S.aerie || S.lv.night || S.deep ? '第' + S.round + '回合' : '第 ' + S.round + ' 回合') + (S.lv.tide ? '・' + TIDE_NAME[tideNow()] : S.pass && S.pass.kind === 'tunnel' ? '・隧道' : S.saw ? '・' + sawTxt() : S.lv.arches ? '・古門通往' + ARCH_NAME[archNext(S.round)] : S.sand ? '・陷沙 我' + sandDepth(0).toFixed(1) + '／敵' + sandDepth(1).toFixed(1) + '公尺' : S.aerie ? '・浮空晶石 ' + aerieLifts() + '／4' + (S.aerie.charge ? '・主砲充能' : '') : S.lv.night ? '・無月' : '') : ''; }
   if ((HUD.n & 3) !== 0) return;
   for (let sd = 0; sd < 2; sd++) for (const k of HUD.crew[sd]) { const st = k.u.reserve ? 'wait' : !k.u.alive ? 'dead' : k.u.frozen > 0 ? 'frozen' : k.u.stun > 0 ? 'stun' : ''; if (st !== k.st) { k.st = st; k.el.className = 'cu' + (st ? ' ' + st : ''); } }
   const T = S.team[0], bu = $('btnUlt'), bs = $('btnShield');
@@ -431,7 +433,7 @@ function hudUpdate() {
   if (S.deep) {
     // 第三十二關：上下兩層的海流（上層、下層各往哪邊流多快）
     const D = S.deep, wk = 'd' + D.top + ':' + D.bot;
-    if (wk !== HUD.wind) { HUD.wind = wk; const box = $('windBox'), ar = (v) => (v < 0 ? '←' : '→') + Math.abs(v); box.classList.add('calm'); $('windTxt').textContent = !D.top && !D.bot ? '海流平靜' : '上層' + ar(D.top) + '・下層' + ar(D.bot); }
+    if (wk !== HUD.wind) { HUD.wind = wk; const box = $('windBox'), ar = (v) => (v < 0 ? '←' : '→') + Math.abs(v); box.classList.add('calm'); $('windTxt').textContent = !D.top && !D.bot ? '海流平靜' : '上' + ar(D.top) + ' 下' + ar(D.bot); }
   } else if (S.lv.wind) {
     const w = S.wind, G = S.gust, wk = w + (G ? '|' + G.t + ':' + G.w : '');
     // 陣風（第十四關）：回合、風的下面多一行「飛幾秒後反過來、變多強」

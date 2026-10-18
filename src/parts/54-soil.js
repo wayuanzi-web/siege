@@ -51,7 +51,7 @@ function soilChains(g) {
 // 物理世界的地面換成現在的樣子（每一步之前看一次）；改到的那一段上面的東西叫醒
 function soilRebuild() {
   const G = S.soil, g = PH.ground; if (!g) return;
-  for (let f = g.getFixtureList(); f;) { const nx = f.getNext(); g.destroyFixture(f); f = nx; }
+  for (const f of G.fx) g.destroyFixture(f);          // 只換掉地面那幾條（同一個地面上的別的東西不動）
   S.gpts = soilPts(); soilChains(g);
   const xa = G.lo - 3, xb = G.hi + 3;
   for (const b of S.blocks) { if (b.dead || !b.body) continue; const p = b.body.getPosition(), r = Math.max(b.w, b.h) * 0.6; if (p.x + r > xa && p.x - r < xb) b.body.setAwake(true); }
@@ -107,7 +107,7 @@ function soilTamp(u) {
   const st = S.st[u.side], amt = (u.def.tamp || 6) * (u.side < 2 ? S.team[u.side].hpMul : 1), x0 = st.fx0 - CS, x1 = st.fx1 + CS;
   const i0 = Math.max(0, Math.ceil((x0 - G.x0) / SOIL_DX)), i1 = Math.min(G.n - 1, Math.floor((x1 - G.x0) / SOIL_DX));
   const cap = soilCaps(i0, i1);
-  let left = amt / SOIL_DX, xa = 1e9, xb = -1e9, got = 0;
+  let left = amt / SOIL_DX, xa = 1e9, xb = -1e9, got = 0, berm = 0;
   for (let pass = 0; pass < 6 && left > 0.01; pass++) {
     let need = 0; for (let i = i0; i <= i1; i++) need += Math.max(0, Math.min(G.h0[i], cap[i - i0]) - G.h[i]);
     if (need < 0.02) break;
@@ -116,17 +116,17 @@ function soilTamp(u) {
   }
   // 城下都填平了：剩下的土在城前堆一道土堤（擋平射）
   if (left > 0.05) {
-    const dir = u.side === 0 ? 1 : -1, bx = (u.side === 0 ? st.fx1 : st.fx0) + dir * 3.2, BERM = 2.6;
-    const j0 = Math.max(0, Math.ceil((bx - 2.6 - G.x0) / SOIL_DX)), j1 = Math.min(G.n - 1, Math.floor((bx + 2.6 - G.x0) / SOIL_DX)), cp = soilCaps(j0, j1);
-    for (let i = j0; i <= j1 && left > 0; i++) { const x = G.x0 + i * SOIL_DX, f = 1 - ((x - bx) / 2.6) * ((x - bx) / 2.6), top = Math.min(G.h0[i] + BERM * f, cp[i - j0]); const d = Math.min(left * 0.4, Math.max(0, top - G.h[i])); if (d <= 0.005) continue; G.h[i] += d; left -= d; got += d; if (x < xa) xa = x; if (x > xb) xb = x; }
+    const dir = u.side === 0 ? 1 : -1, bx = (u.side === 0 ? st.fx1 : st.fx0) + dir * 1.8, BERM = 2.4, BW = 2.4;
+    const j0 = Math.max(0, Math.ceil((bx - BW - G.x0) / SOIL_DX)), j1 = Math.min(G.n - 1, Math.floor((bx + BW - G.x0) / SOIL_DX)), cp = soilCaps(j0, j1);
+    for (let pass = 0; pass < 4 && left > 0.02; pass++) for (let i = j0; i <= j1 && left > 0; i++) { const x = G.x0 + i * SOIL_DX, q = Math.cos(clamp((x - bx) / BW, -1, 1) * Math.PI / 2), base = Math.max(G.h0[i], soilY(bx)), top = Math.min(base + BERM * q * q, cp[i - j0]); const d = Math.min(left * 0.25, Math.max(0, top - G.h[i]) * 0.5); if (d <= 0.005) continue; G.h[i] += d; left -= d; got += d; berm += d; if (x < xa) xa = x; if (x > xb) xb = x; }
   }
-  if (got > 0.02) { soilMark(xa, xb); G.piles += got * SOIL_DX; ev('tamp', (xa + xb) / 2, soilY((xa + xb) / 2), u.side, got * SOIL_DX, u.x, u.y); }
+  if (got > 0.02) { soilMark(xa, xb); G.piles += got * SOIL_DX; ev('tamp', (xa + xb) / 2, soilY((xa + xb) / 2), u.side, got * SOIL_DX, berm > got * 0.6 ? 1 : 0); }          // e：1 是堆土堤（城下沒有坑）
   u.recoil = 1;
 }
 // i0..i1 這幾欄最多填到多高（磚、兵的腳底下面一點）
 function soilCaps(i0, i1) {
   const G = S.soil, cap = new Float32Array(Math.max(0, i1 - i0 + 1)).fill(99);
-  const at = (xa, xb, y) => { for (let i = Math.max(i0, Math.ceil((xa - G.x0) / SOIL_DX)); i <= Math.min(i1, Math.floor((xb - G.x0) / SOIL_DX)); i++) if (y < cap[i - i0]) cap[i - i0] = y; };
+  const at = (xa, xb, y) => { for (let i = Math.max(i0, Math.ceil((xa - SOIL_DX - G.x0) / SOIL_DX)); i <= Math.min(i1, Math.floor((xb + SOIL_DX - G.x0) / SOIL_DX)); i++) if (y < cap[i - i0]) cap[i - i0] = y; };          // 左右各多算一欄：兩欄中間的斜線才不會切進磚角
   const xa = G.x0 + i0 * SOIL_DX - 4, xb = G.x0 + i1 * SOIL_DX + 4;
   for (const b of S.blocks) { if (b.dead || !b.body) continue; for (let f = b.body.getFixtureList(); f; f = f.getNext()) { const A = f.getAABB(0); if (A.upperBound.x < xa || A.lowerBound.x > xb) continue; at(A.lowerBound.x, A.upperBound.x, A.lowerBound.y - 0.06); } }
   for (const u of S.units) if (u.alive && u.body && u.x > xa && u.x < xb) at(u.x - UNIT_W / 2, u.x + UNIT_W / 2, u.y - 0.06);

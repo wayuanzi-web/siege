@@ -1324,8 +1324,9 @@ function fxDraw(c) {
       else { const rr = r * 1.25; c.globalAlpha = Math.min(1, f * 1.4) * (tp === P_DUST ? 0.5 : 0.62); c.drawImage(smokeSprite(FX.col[i]), X(FX.x[i]) - rr, Y(FX.y[i]) - rr, rr * 2, rr * 2); }          // 柔邊的煙（第五批）
     } else if (tp === P_BUBBLE) {
       const f = FX.life[i] / FX.max[i], r = FX.size[i] * s * (0.6 + (1 - f) * 0.6), x = X(FX.x[i]), y = Y(FX.y[i]);
-      c.globalAlpha = Math.min(1, f * 3) * 0.8; c.strokeStyle = '#b8ff6a'; c.lineWidth = Math.max(1, s * 0.09); c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
-      c.fillStyle = 'rgba(184,255,106,.25)'; c.fill(); c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(x - r * 0.45, y - r * 0.5, Math.max(1, r * 0.3), Math.max(1, r * 0.3));
+      const acid = FX.col[i] === C_GREEN;          // 酸泡是綠的；水裡的氣泡照給的顏色（白）
+      c.globalAlpha = Math.min(1, f * 3) * 0.8; c.strokeStyle = acid ? '#b8ff6a' : PCOL[FX.col[i]]; c.lineWidth = Math.max(1, s * 0.09); c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
+      c.fillStyle = acid ? 'rgba(184,255,106,.25)' : 'rgba(220,245,255,.18)'; c.fill(); c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(x - r * 0.45, y - r * 0.5, Math.max(1, r * 0.3), Math.max(1, r * 0.3));
     }
   }
   for (let i = 0; i < n; i++) {
@@ -1463,7 +1464,7 @@ function drawAim(c, t) {
     c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = Math.max(1.5, s * 0.26); c.lineCap = 'round'; c.beginPath(); c.moveTo(ex - q, ey - q); c.lineTo(ex + q, ey + q); c.moveTo(ex + q, ey - q); c.lineTo(ex - q, ey + q); c.stroke();
   }
   if (mine || RD.aimOn) {
-    const ax = T.aim[0], ay = T.aim[1], maxT = RD.aimT, flow = mine ? (t * 0.9) % 1 * 0.065 : 0, kmax = Math.ceil(maxT * 30) + 1;
+    const ax = T.aim[0], ay = T.aim[1], maxT = S.objs.length && smokedSide(0) ? Math.min(RD.aimT, SMOKE_AIM) : RD.aimT, flow = mine ? (t * 0.9) % 1 * 0.065 : 0, kmax = Math.ceil(maxT * 30) + 1;          // 第三十三關：被煙幕罩住，瞄準線只剩一小截
     let first = true; const box = S.st[0];
     // 全隊打同一個點：帶頭的照瞄準的角度打，其他兵瞄帶頭那一發的落點（跟 simFire 一樣算）
     const lead = volleyLead(T), E0 = lead ? volleyEvent(0, lead, ax, ay) : null, E = RD.aimE || (RD.aimE = { ok: false, x: 0, y: 0, vx: 0, vy: 0 }), cv = RD.aimV || (RD.aimV = [0, 0]);
@@ -1519,6 +1520,7 @@ function renderFrame(dt, rdt) {
   drawDecals(c);          // 地上的焦痕
   drawWildBack(c, t);          // 第二十一關：古樹的樹冠（在樹幹後面）
   drawRocks(c);
+  if (S.floes) drawFloes(c, t);          // 第三十四關：浮冰、冰錨、翻落線（71-floe-draw）
   if (S.plats.length) drawPlats(c, t);
   drawCraftBack(c, t);          // 第四篇：天秤的巨樑、古門的石框
   drawObjs(c, t);
@@ -1558,6 +1560,8 @@ function renderFrame(dt, rdt) {
   drawBoostHint(c, t);          // 第二十八關：推進彈「點一下加速」
   drawStars(c, t);          // 第三十關：星盤師的星位
   drawShotFx(c);
+  drawSmokes(c, t);
+  if (S.floes) drawFloeWater(c, t);          // 第三十四關：翻進冰湖的城泡在水裡          // 第三十三關：煙幕（蓋在城、兵、砲彈上面）
   drawCaveDark(c, t);          // 第十七關：礦坑裡暗下來
   drawNight(c, t);          // 第二十三關：黑夜（爆炸、火花畫在黑夜上面：一炸就看得到）
   fxDraw(c);

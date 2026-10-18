@@ -62,6 +62,10 @@ function deepWater() {
     const v = body.getLinearVelocity(), m = b.mass;
     // 還在原位的磚有灰漿黏著，不浮；打鬆了（離開原位、碎塊）木頭往上浮、石頭鐵慢慢沉
     let fy = 0;
+    if (b.bFly && !b.bHit) {          // 投石兵的大石頭、鐵砣還在飛：照砲彈在水裡的算法（重力打折、水阻、海流），瞄準線才對得上
+      const M = body.getMass(), k = S.deep.drag; _df.x = M * (curAt(body.getPosition().y) - k * v.x); _df.y = M * (GRAV * (1 - (S.gk || 1)) - k * v.y);
+      body.applyForceToCenter(_df, false); continue;
+    }
     if (!b.inPlace || b.frag) fy = m * GRAV * DEEP_RHO / ((b.den || MAT[b.mat].den) || 1);
     _df.x = -v.x * m * DEEP_DRAG_B; _df.y = fy - v.y * m * DEEP_DRAG_B;
     body.applyForceToCenter(_df, false);
@@ -85,7 +89,7 @@ function deepHit(i, w, hit, o, hx, hy, vx, vy) {
   if (w.mine) {
     // 水雷：直接打中敵兵就炸；不然停在打到的地方（往回退一點，不卡在磚裡），過一下開始往上浮
     if (hit === 3 && o && o.alive && o.side !== side) { physExplode(hx, hy, WPN.mineboom, side, mass, 0, o, vx, vy); return 1; }
-    const m = { t: 'mine', side, x: hx - vx / sp * 0.5, y: hy - vy / sp * 0.5 + 0.25, rest: MINE_REST, age: 0, go: true, mass, flash: 1, vx: 0 };
+    const m = { t: 'mine', side, x: hx - vx / sp * 0.6, y: hy - vy / sp * 0.4 + 0.3, rest: MINE_REST, age: 0, go: true, mass, flash: 1, vx: 0 };          // 水雷的中心畫在 y + 0.55（碰到的那一面往外退一點）
     S.objs.push(m); ev('minein', m.x, m.y, side);
     return 1;
   }
@@ -106,6 +110,7 @@ const _mr = { y: 0, hit: false };
 function _mineCb(f, p, n, fr) { const o = f.getUserData(); if (f.isSensor()) return -1; _mr.y = p.y; _mr.hit = true; _mr.o = o; return fr; }
 function mineStep(o, dt) {
   o.age += dt; if (o.flash > 0) o.flash = Math.max(0, o.flash - dt * 3);
+  if (o.age > MINE_LIFE) { ev('minepop', o.x, o.y, o.side); return true; }          // 時間到了、或被炸破了：破掉，不會炸
   if (o.rest > 0) { o.rest -= dt; return false; }
   const dy = MINE_V * dt * Math.min(1, (o.age - MINE_REST) * 2 + 0.3);
   o.x += curAt(o.y) * 0.25 * dt;          // 被海流推著一點點飄
@@ -116,7 +121,9 @@ function mineStep(o, dt) {
   o.up = (o.up || 0) + dy;
   if (o.up > 1.0) { const L = physQuery(o.x, o.y + 0.5, 0.9); for (const q of L) if (q.isBlock && !q.dead && q.side < 2 && q.side !== o.side && blockDist(q, o.x, o.y + 0.5) < 0.75) { physExplode(o.x, o.y + 0.5, WPN.mineboom, o.side, o.mass, 0, q, 0, 2); ev('mineboom', o.x, o.y, o.side); return true; } }
   o.y += dy;
-  if (o.y > 62 || o.age > MINE_LIFE) { ev('minepop', o.x, o.y, o.side); return true; }
+  // 浮出敵城的頂、或頭上一路空空的（落在屋頂上、城外面）：不用再等它慢慢浮，直接破掉
+  if (o.up > 1.0 && !o.clear && (o.age * 8 | 0) !== (o.ck | 0)) { o.ck = o.age * 8 | 0; _mr.hit = false; _mr.o = null; PH.world.rayCast({ x: o.x, y: o.y + 0.6 }, { x: o.x, y: 64 }, _mineCb); if (!_mr.hit) o.clear = 1; }
+  if (o.clear || o.y > 62) { ev('minepop', o.x, o.y, o.side); return true; }
   return false;
 }
 // 浮囊：拔一陣子就破

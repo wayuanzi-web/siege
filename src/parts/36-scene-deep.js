@@ -45,7 +45,7 @@ THEMES[31] = (function () {
     init() {
       const R = mkRand(3233); fish = []; streaks = []; bubbles = [];
       for (let g = 0; g < 3; g++) { const n = 6 + ((R() * 5) | 0), y = 26 + R() * 24, dir = R() < 0.5 ? -1 : 1, x = V.x0 + R() * (V.x1 - V.x0); for (let k = 0; k < n; k++) fish.push({ x: x + (R() - 0.5) * 7, y: y + (R() - 0.5) * 3, dir, v: 3 + R() * 1.5, ph: R() * TAU, col: g === 0 ? '#ffd27a' : g === 1 ? '#bfe8ff' : '#ff9a7a' }); }
-      for (let k = 0; k < 28; k++) streaks.push({ x: V.x0 + R() * (V.x1 - V.x0), y: 2 + R() * 52, L: 1.5 + R() * 3, a: 0.15 + R() * 0.2 });
+      for (let k = 0; k < 44; k++) streaks.push({ x: V.x0 + R() * (V.x1 - V.x0), y: 2 + R() * 50, L: 1.8 + R() * 2.4, a: 0.3 + R() * 0.25 });
     },
     back(c, t, dt) {
       const s = V.s, D = S.deep;
@@ -53,12 +53,21 @@ THEMES[31] = (function () {
       c.globalCompositeOperation = 'lighter';
       for (let k = 0; k < 4; k++) { const x = MID - 40 + k * 26 + Math.sin(t * 0.3 + k) * 4, w = 2.2 + Math.sin(t * 0.5 + k * 2) * 0.8, a = 0.07 + 0.04 * Math.sin(t * 0.7 + k); c.fillStyle = 'rgba(210,250,255,' + a.toFixed(3) + ')'; c.beginPath(); c.moveTo(X(x - w), 0); c.lineTo(X(x + w), 0); c.lineTo(X(x + w * 2 + 8), Y(0)); c.lineTo(X(x + 8), Y(0)); c.closePath(); c.fill(); }
       c.globalCompositeOperation = 'source-over';
-      // 海流的流紋：上下兩層各往自己的方向流
-      if (D) for (const p of streaks) {
-        const v = p.y > D.y ? D.top : D.bot; p.x += (v * 1.6 + (v === 0 ? 0.2 : 0)) * dt;
-        if (p.x > V.x1 + 4) p.x = V.x0 - 4; if (p.x < V.x0 - 4) p.x = V.x1 + 4;
-        c.strokeStyle = 'rgba(200,245,255,' + (p.a * Math.min(1, Math.abs(v) / 3 + 0.3)).toFixed(3) + ')'; c.lineWidth = Math.max(1, s * 0.1);
-        c.beginPath(); c.moveTo(X(p.x), Y(p.y)); c.quadraticCurveTo(X(p.x - Math.sign(v || 1) * p.L * 0.5), Y(p.y + 0.25), X(p.x - Math.sign(v || 1) * p.L), Y(p.y)); c.stroke();
+      // 海流的流紋：上下兩層各往自己的方向流（一道道箭頭形的流紋，越強越多越亮）；兩層的交界畫一條淡淡的虛線，兩頭標著這一層往哪邊流
+      if (D) {
+        c.lineCap = 'round'; c.lineJoin = 'round';
+        for (const p of streaks) {
+          const v = p.y > D.y ? D.top : D.bot, d = Math.sign(v || 1); p.x += (v * 1.6 + (v === 0 ? 0.2 : 0)) * dt;
+          if (p.x > V.x1 + 4) p.x = V.x0 - 4; if (p.x < V.x0 - 4) p.x = V.x1 + 4;
+          if (Math.abs(p.y - D.y) < 1.2) continue;
+          c.strokeStyle = 'rgba(210,248,255,' + (p.a * Math.min(1, Math.abs(v) / 3.5 + 0.25)).toFixed(3) + ')'; c.lineWidth = Math.max(1.2, s * 0.16);
+          c.beginPath(); c.moveTo(X(p.x - d * p.L), Y(p.y)); c.lineTo(X(p.x), Y(p.y)); c.moveTo(X(p.x - d * 0.6), Y(p.y + 0.45)); c.lineTo(X(p.x), Y(p.y)); c.lineTo(X(p.x - d * 0.6), Y(p.y - 0.45)); c.stroke();
+        }
+        c.strokeStyle = 'rgba(210,248,255,.28)'; c.lineWidth = Math.max(1, s * 0.12); c.setLineDash([s * 1.2, s * 1.2]); c.lineDashOffset = -t * s * 2;
+        c.beginPath(); c.moveTo(X(V.x0), Y(D.y)); c.lineTo(X(V.x1), Y(D.y)); c.stroke(); c.setLineDash([]);
+        if (D.top || D.bot) { const fz = Math.max(10, s * 1.6); c.font = F_ZH.replace('1px', fz + 'px'); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(220,250,255,.75)';
+          const tag = (v) => v === 0 ? '平靜' : (v < 0 ? '←' : '→') + Math.abs(v);
+          c.fillText('上層 ' + tag(D.top), X(V.x0 + 1.5), Y(D.y + 1.3)); c.fillText('下層 ' + tag(D.bot), X(V.x0 + 1.5), Y(D.y - 1.3)); }
       }
       // 魚群
       for (const f of fish) {
@@ -84,7 +93,7 @@ THEMES[31] = (function () {
       // 水色：上面亮、下面暗一點，整片罩一層（在水裡的感覺）
       c.fillStyle = lg(c, 0, 0, 0, V.H, [0, 'rgba(120,220,240,.10)', 0.6, 'rgba(20,90,130,.12)', 1, 'rgba(6,30,60,.22)']); c.fillRect(0, 0, V.W, V.H);
       // 波光：幾條細細的亮紋慢慢扭動
-      if (!FX.low) { c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(200,250,255,.07)'; c.lineWidth = s * 0.3; for (let k = 0; k < 7; k++) { const y0 = 50 - k * 7; c.beginPath(); for (let x = V.x0; x <= V.x1; x += 3) c.lineTo(X(x), Y(y0 + Math.sin(x * 0.18 + t * 1.2 + k) * 0.8 + Math.sin(x * 0.07 - t * 0.6) * 1.2)); c.stroke(); } c.globalCompositeOperation = 'source-over'; }
+      if (!FX.low) { c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(200,250,255,.045)'; c.lineWidth = s * 0.25; for (let k = 0; k < 4; k++) { const y0 = 54 - k * 4; c.beginPath(); for (let x = V.x0; x <= V.x1; x += 3) c.lineTo(X(x), Y(y0 + Math.sin(x * 0.18 + t * 1.2 + k) * 0.6 + Math.sin(x * 0.07 - t * 0.6) * 0.9)); c.stroke(); } c.globalCompositeOperation = 'source-over'; }          // 波光只留在最上面幾條（不跟流紋搶）
     }
   };
 })();

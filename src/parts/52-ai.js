@@ -402,11 +402,13 @@ function aiChoose(T) {
   if (b && A.top && A.top.length > 1 && aiVolley(T, b.vx, b.vy).own) { for (let i = 1; i < A.top.length; i++) { const c = A.top[i]; if (!aiVolley(T, c.vx, c.vy).own) { b = c; A.best = c; A.mult = c.mult; break; } } }
   if (!b) {
     // 什麼都瞄不到：往對面城樓中段吊一發
-    aimFor(A.mx, A.my, fst.cx, fst.y0 + fst.h * 0.5, 2.0, wind, _av, S.gk); const a = clampAim(_av[0], _av[1], dir);
+    if (S.deep) { const LW = (A.lead && A.lead.w) || {}; aimFor(A.mx, A.my, fst.cx, fst.y0 + fst.h * 0.5, 2.0, wind, _av, (LW.gk || 1) * (S.gk || 1), LW.spd || 1, LW.torp); }          // 水裡：照帶頭那個兵的砲彈算（魚雷不吃水阻）
+    else aimFor(A.mx, A.my, fst.cx, fst.y0 + fst.h * 0.5, 2.0, wind, _av, S.gk);
+    const a = clampAim(_av[0], _av[1], dir);
     b = { vx: a[0], vy: a[1], tau: 2.0, t: { x: fst.cx, y: fst.y0 + fst.h * 0.5 } }; A.mult = 1;
   }
   // 手抖：落點偏掉一些
-  const k = (S.round <= (A.warmR || 1) ? A.warm : 1) * (S.lv.night && b.t && !litAt(b.t.x, b.t.y) ? 2.2 : 1), ex = gauss() * A.err * k, ey = gauss() * A.err * 0.7 * k, sp = (A.lead && A.lead.w && A.lead.w.spd) || 1;          // 黑夜：瞄看不見的地方，手抖加倍
+  const k = (S.round <= (A.warmR || 1) ? A.warm : 1) * (S.lv.night && b.t && !litAt(b.t.x, b.t.y) ? 2.2 : 1) * (S.objs.length && smokedSide(T.side) ? 2.2 : 1), ex = gauss() * A.err * k, ey = gauss() * A.err * 0.7 * k, sp = (A.lead && A.lead.w && A.lead.w.spd) || 1;          // 黑夜：瞄看不見的地方，手抖加倍          // 第三十三關：被煙幕罩住，手抖加倍
   let a = clampAim(b.vx + ex / (b.tau * sp), b.vy + ey / (b.tau * sp), dir);
   // 真的要打出去的這個角度（手抖之後），每個開得了火的兵各試射一發：最多會穿過幾倍的符。畫面上拿來預警「敵軍瞄準了倍增符」
   let v = aiVolley(T, a[0], a[1]);
