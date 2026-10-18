@@ -43,7 +43,7 @@ const UP_COST = [80, 150, 240, 360, 520];
 const NUM_ZH = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
 const UI = { sel: 0, chap: 0, wipeArm: 0, resRun: 0, resAt: -1e9, prac: false, pickSlot: null };          // prac：選的是第三篇的演武場；pickSlot：換兵的軍牌是哪一個頭像打開的
 const CHAP = 6;                                          // 一篇幾關
-const CHAPS = ['第一篇', '第二篇', '第三篇', '第四篇', '第五篇'];          // 最後一篇的分頁裡也放演武場
+const CHAPS = ['第一篇', '第二篇', '第三篇', '第四篇', '第五篇', '第六篇'];          // 最後一篇的分頁裡也放演武場
 // 演武場這一局的關卡（照存檔裡挑好的戰場、兵、誤傷開關）
 function pracLevel() { const P = SV.prac; return practiceLevel(P.map, P.me, P.foe, P.ff); }
 // 主畫面背景的示範戰局：選到哪一關就演那一關（演武場：照挑好的兵）
@@ -122,7 +122,7 @@ function mile(txt) { const el = $('mile'); el.textContent = txt; replay(el, 'sho
 
 function starsHtml(n) { return '<em>' + '★'.repeat(n) + '</em>' + '★'.repeat(3 - n); }
 // 換一篇：選那一篇裡打到的最後一關（還沒解鎖就選那一篇的第一關）
-const LEVEL_MAX = 30;          // 五篇一共三十關：還沒做好的那幾關，最後一篇的清單上先寫「製作中」
+const LEVEL_MAX = 36;          // 六篇一共三十六關：還沒做好的那幾關，最後一篇的清單上先寫「製作中」
 function chapGo(k) {
   if (UI.chap === k) return;
   sfx('click'); UI.chap = k;
@@ -324,11 +324,13 @@ const LOSE_TIPS_LV = [
   ['太空裡重力小，砲彈飛得又平又遠；經過中間的衛星會被吸彎（太靠近就撞上去），虛線已經把它算進去了。', '推進兵的砲彈飛到一半，點一下畫面就往前猛衝：本來打不到的落點，加速一下就到了。', '引力錨釘在敵城上會把附近的磚往它那邊吸，整片城歪掉、垮下來；拖網網到的磚和兵會被拖出城外，掉進太空。'],
   ['你的攻城車要撐過三座城：前哨別打太久，留著力氣；挑卡的時候城防低就選「整修攻城車」，兵倒了就選「援軍」。', '衝車兵的撞木瞄敵城前面的地上就好：它會沿著地面滾過去，撞城腳上面那一塊，城牆、門樓最怕它。', '敵軍的變材術士會把你的石頭、鐵變成木頭，他們的火油兵接著就燒：挑「包鐵」把木頭全部包上鐵皮。'],
   ['魔君每回合先預告他的砲擊（紅線、紅圈）：鏡影兵把鏡子擺在紅線經過的路上，砲彈就彈回他的城。', '天秤舉起來的那一回合，結束前開護罩：天秤審判會把兩邊的城防拉成一樣，你的城比他好就會被削掉一截。', '乾坤倒轉預告的那一回合開護罩：天地倒轉，沒罩住的城被拋起來再摔下去。']
+  ['挖城腳要挖在城的一頭：坑在哪一邊，整座城就往哪一邊歪。全隊瞄同一個落點，崩土兵越多坑越大。', '你的城腳被挖空了：夯土兵每一輪開火時把土夯回去，別讓他先倒下。', '中間的土塬擋住平射：打不到敵城時，先把土塬削低，或高高地吊過去。'],
+  ['水裡飛不遠：力道要比平常大，瞄準線已經把水阻和海流算進去了，照虛線打。', '水雷要丟進敵城的房間裡（或貼著牆落下），它往上浮碰到樓板才炸；落在屋頂上會浮走。', '浮囊拔的是一塊磚：瞄撐著樓板、屋頂的那幾塊，拔走了上面整片跟著垮。']
 ];
 function showResult(won, st) {
   $('cards').hidden = true;          // 第二十九關：挑卡的時候分出勝負（火燒死最後一個兵）
   const prac = !!(S.lv && S.lv.practice);
-  $('resTitle').textContent = won ? (!prac && st.idx === LEVEL_MAX - 1 ? '乾坤歸位' : !prac && LEVELS[st.idx] && LEVELS[st.idx].boss ? '魔王伏誅' : !prac && LEVELS[st.idx] && LEVELS[st.idx].beast ? '巨獸倒下' : !prac && LEVELS[st.idx] && LEVELS[st.idx].aerie ? '天空要塞墜落' : '敵城攻破') : '城樓失守';
+  $('resTitle').textContent = won ? (!prac && st.idx === 29 ? '乾坤歸位' : !prac && LEVELS[st.idx] && LEVELS[st.idx].boss ? '魔王伏誅' : !prac && LEVELS[st.idx] && LEVELS[st.idx].beast ? '巨獸倒下' : !prac && LEVELS[st.idx] && LEVELS[st.idx].aerie ? '天空要塞墜落' : '敵城攻破') : '城樓失守';
   $('resTitle').className = won ? '' : 'lose';
   $('resSub').textContent = prac ? S.lv.name + '（試打，不算星星）' : '第' + numZh(st.idx + 1) + '關 ' + LEVELS[st.idx].name;
   const stars = $('resStars'); stars.hidden = !won || prac;
@@ -343,7 +345,7 @@ function showResult(won, st) {
   else if (won) { tip.hidden = st.stars >= 3; if (st.stars < 3) tip.textContent = st.lost ? '三顆星：一個兵都不能倒，城防還要剩一半以上。' : '三顆星：城防要剩一半以上。'; }
   else { tip.hidden = false; tip.textContent = st.streak >= 3 && SV.diff > 0 && st.streak % 2 === 1 ? TIP_EASY : tips[(Math.random() * tips.length) | 0]; }        // 同一關連輸三場、五場…：提醒可以調難度
   const next = won && !prac && st.idx < LEVELS.length - 1;
-  if (won && !prac && st.idx === LEVELS.length - 1 && LEVELS.length < LEVEL_MAX) { tip.hidden = false; tip.textContent = '第' + numZh(LEVELS.length + 1) + '到' + numZh(LEVEL_MAX) + '關還在做，做好了會出現在第五篇的分頁。先到演武場，用' + numZh(UNIT_LIST.length) + '種兵試打吧。'; }
+  if (won && !prac && st.idx === LEVELS.length - 1 && LEVELS.length < LEVEL_MAX) { tip.hidden = false; tip.textContent = '第' + numZh(LEVELS.length + 1) + '到' + numZh(LEVEL_MAX) + '關還在做，做好了會出現在第六篇的分頁。先到演武場，用' + numZh(UNIT_LIST.length) + '種兵試打吧。'; }
   else if (won && !prac && st.idx === LEVEL_MAX - 1) { tip.hidden = false; tip.textContent = numZh(LEVEL_MAX) + '關全破！' + (st.stars < 3 ? '想拿滿三顆星可以再來一次，' : '') + '也可以到演武場用' + numZh(UNIT_LIST.length) + '種兵試打各關的城。'; }          // 打完最後一關（乾坤魔君）
   $('btnNext').hidden = !next; $('resBtns').className = 'stack ' + (next ? 'three' : 'two');         // 沒有「下一關」的時候兩顆按鈕各佔一半
   $('btnAgain').firstChild.textContent = won ? '再玩一次' : '再戰';
@@ -375,7 +377,7 @@ function hudBuild() {
   const hb = $('hpB'); hb.querySelectorAll('.tick').forEach((e) => e.remove());
   const bossDef = S.lv.boss || S.lv.beast; if (bossDef) for (const p of [bossDef.p2, bossDef.p3]) { const t = document.createElement('span'); t.className = 'tick'; t.style.right = (p * 100) + '%'; hb.appendChild(t); }          // 魔王、機關巨獸：城防條上標出換階段的位置
   $('foeLbl').textContent = S.lv.boss ? '魔王' : S.lv.beast ? '機關巨獸' : S.lv.aerie ? '天空要塞' : '敵城';
-  $('windBox').hidden = !S.lv.wind; $('gustTxt').hidden = true; $('hud').classList.remove('gusty');
+  $('windBox').hidden = !S.lv.wind && !S.lv.deep; $('gustTxt').hidden = true; $('hud').classList.remove('gusty');
   HUD.a = HUD.b = -1; HUD.ult = HUD.sh = -1; HUD.wind = 99; HUD.deg = HUD.pow = -1; HUD.mile = 0; HUD.turn = ''; HUD.round = -1; HUD.fire = -1; HUD.boost = null;
   $('turnChip').hidden = true;                                       // 上一局留下來的「輪到你」不能帶進新的一局
 }
@@ -426,7 +428,11 @@ function hudUpdate() {
   const boost = S.state === 'play' && ultK(0) > 1; if (boost !== HUD.boost) { HUD.boost = boost; bu.classList.toggle('boost', boost); }
   const sp = clamp(T.shield.c / T.shield.need, 0, 1), son = T.shield.on, sk = Math.round(sp * 100) + (son ? 1000 : 0);
   if (sk !== HUD.sh) { HUD.sh = sk; bs.style.setProperty('--p', son ? '1' : sp.toFixed(3)); bs.classList.toggle('ready', sp >= 1 && !son); bs.classList.toggle('on', son); $('shNum').textContent = son ? '展開中' : sp >= 1 ? '可用' : Math.floor(sp * 100) + '%'; }
-  if (S.lv.wind) {
+  if (S.deep) {
+    // 第三十二關：上下兩層的海流（上層、下層各往哪邊流多快）
+    const D = S.deep, wk = 'd' + D.top + ':' + D.bot;
+    if (wk !== HUD.wind) { HUD.wind = wk; const box = $('windBox'), ar = (v) => (v < 0 ? '←' : '→') + Math.abs(v); box.classList.add('calm'); $('windTxt').textContent = !D.top && !D.bot ? '海流平靜' : '上層' + ar(D.top) + '・下層' + ar(D.bot); }
+  } else if (S.lv.wind) {
     const w = S.wind, G = S.gust, wk = w + (G ? '|' + G.t + ':' + G.w : '');
     // 陣風（第十四關）：回合、風的下面多一行「飛幾秒後反過來、變多強」
     if (wk !== HUD.wind) { HUD.wind = wk; const box = $('windBox'), m = Math.abs(w); box.classList.toggle('calm', m < 1); $('windTxt').textContent = m < 1 ? '無風' : '風 ' + m; const gt = $('gustTxt'); gt.hidden = !G; $('hud').classList.toggle('gusty', !!G); if (G) gt.textContent = '陣風：飛 ' + G.t + ' 秒後' + (G.w < 0 ? '←' : '→') + Math.abs(G.w); $('windArr').style.transform = 'scaleX(' + (w < 0 ? -1 : 1) * (0.55 + Math.min(1, m / 12) * 0.6) + ')'; }

@@ -27,6 +27,7 @@ const PH = { world: null, ground: null, stamp: 0, stepId: 0, imp: [], impN: 0, i
 /* ---------- 地面 ---------- */
 // 不管有沒有地面的高度（畫圖也用這個）
 function groundYRaw(x) {
+  if (S.soil) return soilY(x);          // 第三十一關：炸得出坑的黃土（54-soil）
   const p = S.gpts; if (!p) return 0;
   if (x <= p[0][0]) return p[0][1];
   const n = p.length; if (x >= p[n - 1][0]) return p[n - 1][1];
@@ -352,6 +353,7 @@ function blockHurt(b, dmg, kind, side, x, y) {
 }
 // by：誰放的火（延燒出去、燒到火藥桶，功勞都算他的）
 function ignite(b, dur, by) {
+  if (S.deep) return;          // 第三十二關：水裡點不著火
   if (b.dead || !MAT[b.mat].burn || (b.fuseKeg && !b.mag)) return;          // 接著引信的火藥桶封得很緊：只有引信燒到才會爆（地窖的大桶從通風口點得著火）
   if (by === undefined || by === b.side) by = 2;
   if (b.mat === M_KEG) { blockKill(b, by, K_FIRE); return; }
@@ -388,6 +390,8 @@ function physStep(dt) {
   if (S.plats.length) platForces();
   if (S.astro || S.nanchor) astroForces();          // 第二十八關：衛星、引力錨吸東西
   if (S.flip) flipForces(dt);          // 第三十關：乾坤倒轉
+  if (S.soil && S.soil.dirty) soilRebuild();          // 第三十一關：地面被挖過，換成現在的樣子
+  if (S.deep || (S.objs.length && deepFloats())) deepForces();          // 第三十二關：浮力、水的阻力、浮囊
   PH.inStep = true;
   w.step(dt, 8, 3);
   PH.inStep = false;
@@ -656,6 +660,7 @@ function physExplode(x, y, w, side, mass, flag, hit, vx, vy) {
   if (S.objs.length) duskBlast(x, y, r, dmg, side);          // 燈籠、照明箭
   if (S.objs.length) teleBlast(x, y, r, side);          // 第二十七關：草人被炸到就沒了
   if (S.objs.length) siegeBlast(x, y, r, dmg, side);          // 第二十九關：雲梯被炸斷
+  if (S.deep) deepBlast(x, y, r, side);          // 第三十二關：炸破對方的水雷
   if (S.flux) fluxBlast(x, y, r, w, side, fire, frost, zapc);          // 第二十六關：火點著油、冰凍住水、雷讓水帶電          // 第四篇第二批：古藤、藤、地道、鼓樁          // 第四篇：鉤索的繩子被炸斷
   if (fire || keg) fuseBlast(x, y, r, fire, keg, side);          // 引信、地窖的火藥庫：火油兵的火、穿過地火著了火的砲彈都點得著
   // 飛在天上的東西（氣球、光球、吊著浮島的氣球、浮島底下的浮空晶石）
@@ -666,6 +671,7 @@ function physExplode(x, y, w, side, mass, flag, hit, vx, vy) {
     const dx = o.x - x, dy = o.y - y; if (dx * dx + dy * dy < (r + o.r) * (r + o.r)) { o.hp -= dmg * 0.6 * (o.t === 'lift' ? DM[kind][M_GLASS] : 1); o.flash = 1; if (o.t === 'tether' && o.hp <= 0) tetherPop(o, side); if (o.t === 'lift' && o.hp <= 0) liftBreak(o, side); }
   }
   if (kind === K_ZAP || zapc) lightning(x, y, mul, side);
+  if (S.soil) soilBlast(x, y, r, w, mass);          // 第三十一關：炸到地面就挖出坑
   ev('boom', x, y, r, w.i, side, mass + ((flag & F_FIRE) ? 100 : 0));
   armsDone(x, y, side, dacc0);
 }

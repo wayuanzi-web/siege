@@ -491,6 +491,7 @@ function inBubble(st, x, y) {
   const h = st.hs || st.h, c = st.hs ? { x: st.cx, y: st.y0 + h * 0.42 } : stCenter(st), dx = (x - c.x) / (st.w * 0.5 + 6), dy = (y - c.y) / (h * 0.6 + 6);          // hs：疊高了的城（第二十五關）護罩跟著變高
   return dx * dx + dy * dy < 1;
 }
+const _dv = [0, 0];
 function shotsStep(dt) {
   const wind = S.wind, gates = S.gates, objs = S.objs, team = S.team;
   const sh0 = team[0].shield.on ? S.st[0] : null, sh1 = team[1].shield.on ? S.st[1] : null;
@@ -509,7 +510,8 @@ function shotsStep(dt) {
     let x = SH.x[i], y = SH.y[i], vx = SH.vx[i], vy = SH.vy[i];
     const side = SH.side[i], W = WL[SH.w[i]];
     if (W.boost && boostNow(i, W)) { vx *= W.boost.k; vy *= W.boost.k; SH.mass[i] *= W.boost.m; SH.p[i] = 1; ev('boostgo', x, y, side, Math.atan2(vy, vx)); }          // 推進彈（第二十八關）：往前猛衝
-    vy -= GRAV * dt * (W.gk || 1) * S.gk; vx += (S.gust ? windAt(SH.age[i]) : wind) * dt;
+    if (S.deep) { _dv[0] = vx; _dv[1] = vy; deepMove(W, (W.gk || 1) * S.gk, dt, y, _dv); vx = _dv[0]; vy = _dv[1]; }          // 第三十二關：水裡（重力小、海流、水阻）
+    else { vy -= GRAV * dt * (W.gk || 1) * S.gk; vx += (S.gust ? windAt(SH.age[i]) : wind) * dt; }
     if (W.glide) { const g = gliderSteer(side, x, y, vx, vy, dt); vx = g.vx; vy = g.vy; }          // 滑翔翼：過了最高點轉向最亮的地方          // gk：狙擊彈幾乎不往下掉；陣風（第十四關）：飛到一半風向反過來
     // 鏡影彈（第三十關）：過了最高點、也飛出自己的城了，停在那裡變成一面鏡子
     if (W.mirage && vy <= 0 && SH.age[i] > 0.25 && !(SH.flag[i] & F_IN)) { mirageSpawn(side, x, y, W, SH.mass[i]); killShot(i); i--; continue; }
@@ -873,7 +875,7 @@ function grantBonus(side, kind, x, y) {
   ev('bonus', x, y, side, kind);
 }
 // 飛行物還在動嗎（這一輪還不能結束）
-function flyersBusy() { for (const o of S.objs) if (((o.t === 'balloon' || o.t === 'orb') && (o.st === 'out' || o.st === 'run' || o.st === 'back')) || o.t === 'twister' || o.t === 'deluge' || o.t === 'pour' || (o.t === 'charge' && o.go) || (o.t === 'hook' && o.go && o.hp > 0)) return true; return false; }
+function flyersBusy() { for (const o of S.objs) if (((o.t === 'balloon' || o.t === 'orb') && (o.st === 'out' || o.st === 'run' || o.st === 'back')) || o.t === 'twister' || o.t === 'deluge' || o.t === 'pour' || (o.t === 'charge' && o.go) || (o.t === 'hook' && o.go && o.hp > 0) || (o.t === 'mine' && o.go) || (o.t === 'float' && !o.done)) return true; return false; }
 function objsStep(dt) {
   const objs = S.objs;
   for (let i = objs.length - 1; i >= 0; i--) {
@@ -922,6 +924,8 @@ function objsStep(dt) {
       case 'dummy': gone = dummyStep(o, dt); break;          // 第二十七關：誘餌草人
       case 'anchor': gone = anchorStep(o, dt); break;          // 第二十八關：引力錨
       case 'ladder': gone = ladderStep(o, dt); break;          // 第二十九關：雲梯
+      case 'mine': gone = mineStep(o, dt); break;          // 第三十二關：水雷往上浮
+      case 'float': gone = floatStep(o, dt); break;          // 第三十二關：浮囊
       case 'gear': o.vis += (o.ang - o.vis) * Math.min(1, dt * 7); if (o.flash > 0) o.flash = Math.max(0, o.flash - dt * 4); break;
       case 'lantern': {
         o.age += dt; o.y = o.by0 + Math.sin(o.age * 1.4) * 0.8;
@@ -1051,6 +1055,7 @@ function simFire(side) {
     } else if (u.def.bal) q.push({ t: t0, u, w: null, act: 'bal' });
     else if (u.def.fix) q.push({ t: t0 + 0.2, u, w: null, act: 'fix' });          // 工兵：修城、拆炸藥、架木牆
     else if (u.def.mir) q.push({ t: t0 + 0.1, u, w: null, act: 'mirror' });          // 鏡盾兵：舉銅鏡
+    else if (u.def.tamp) q.push({ t: t0 + 0.15, u, w: null, act: 'tamp' });          // 夯土兵（第三十一關）：把城腳下的土夯回去
   }
   if (S.gears && !T.mute) for (const o of S.gears) if (o.side === side) q.push({ t: t0 + 0.3, gear: o });          // 第二十七關：齒輪砲台跟著開火
   if (S.boss && side === 1 && !T.mute) bossVolley(q, t0);
@@ -1196,6 +1201,7 @@ function roundStart() {
   const sd = suddenAt();          // 第二十九關：每一座城各自算
   if (S.round > sd) { if (!S.sudden) { S.sudden = true; ev('sudden'); } S.rage = 1 + Math.min(2, (S.round - sd) * 0.4); }
   if (S.astro) astroRound();          // 第二十八關：小月轉到下一個位置
+  if (S.deep) deepRound();          // 第三十二關：上下層的海流換一次
   if (S.tele) telePlan();          // 第二十七關：敵軍先把這一輪要打哪裡定好（預告）
   ev('round', S.round);
   startTurn(0);
@@ -1364,7 +1370,7 @@ function simInit(idx, up, seed, diff, opts) {
   SH.n = 0; SH.cnt[0] = SH.cnt[1] = SH.cnt[2] = 0;
   S.structs = []; S.blocks = []; S.balls = []; S.units = []; S.gates = []; S.gsp = []; S.objs = []; S.marks = []; S.pend = []; S.bitUse.fill(0);
   S.wind = 0; S.gust = null; S.rage = 1; S.sudden = false; S.nburn = 0; S.burnT = 0; S.chain = 0; S.chainT = -99; S.vol = 0; S.nfrag = 0; S.bid = 0; S.hz = 0; S.endBar[0] = S.endBar[1] = 0; S.flags = [null, null];
-  S.gpts = lv.ground || null; S.voids = lv.voids || null; S.gk = lv.space ? lv.space.gk : 1; S.stars = []; S.flip = null; S.tele = null; S.gears = null; S.astro = null; S.nanchor = 0; S.boostReq = [false, false];          // gk：第二十八關太空裡砲彈的重力
+  S.gpts = lv.ground || null; S.voids = lv.voids || null; S.soil = lv.soil ? soilMake(lv.soil) : null; if (S.soil) S.gpts = soilPts(); S.deep = null; S.gk = lv.space ? lv.space.gk : 1; S.stars = []; S.flip = null; S.tele = null; S.gears = null; S.astro = null; S.nanchor = 0; S.boostReq = [false, false];          // gk：第二十八關太空裡砲彈的重力；soil：第三十一關炸得出坑的黃土（54-soil）
   S.ropes = []; S.welds = []; S.pivots = []; S.pins = []; S.plats = []; S.pulleys = []; S.rotors = []; S.rollers = []; S.bell = null; S.doms = []; S.drops = []; S.water = lv.water ? Object.assign({ rho: 0.85, cur: 2.2 }, lv.water) : null;
   envInit();          // 第三篇的環境（潮汐……）
   S.stat = { fired: 0, peak: 0, swarm: 1, cells: 0, kills: 0, gates: 0, lost: 0, chain: 0, amp: 1, hit: 0 };
@@ -1434,6 +1440,7 @@ function simInit(idx, up, seed, diff, opts) {
   teleSetup();          // 第二十七關：預告、齒輪砲台（54-tele）
   astroSetup();          // 第二十八關：衛星、小月（54-astro）
   siegeSetup();          // 第二十九關：三座城（54-siege）
+  deepSetup();          // 第三十二關：水裡（54-deep）
   fluxSetup();          // 第二十六關：液體的格子（54-flux）
 }
 
@@ -1455,6 +1462,7 @@ function simStep(dt) {
           else if (e.act === 'bal') { let has = false; for (const o of S.objs) if (o.t === 'balloon' && o.side === e.u.side) has = true; if (!has && !e.u.held && !(e.u.balR >= S.round - 1)) { spawnBalloon(e.u); e.u.recoil = 1; e.u.balR = S.round; } }          // 隔一回合才放下一顆（不會每一輪都逼對面拿全部的砲去打氣球）
           else if (e.act === 'orb') spawnOrb(e.u);
           else if (e.act === 'fix') engFix(e.u);
+          else if (e.act === 'tamp') soilTamp(e.u);
           else if (e.act === 'mirror') mirrorRaise(e.u);
           else if (e.act === 'cannon') aerieFire(e.u);
           else if (e.act === 'judge') lordJudge(e.u);

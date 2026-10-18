@@ -37,6 +37,9 @@ const SKINS = {
   siege: { stone: ['#e0d8c8', '#b8ad96', '#8a7f6a', '#5e5646'], wood: ['#b8844c', '#8f6132', '#5c3b1b'], roof: ['#ff8a6c', '#d43c2a', '#86180f'], iron: ['#9aa2ae', '#6e7684', '#444a56'], panel: ['#2e2620', '#221c17'], ink: '#18120c', trim: '#ffd27a', flag: '#dc3a2e', flagDk: '#8f1418' },
   lord: { stone: ['#e8e4f0', '#bcb4d0', '#8a80a8', '#5a5278'], wood: ['#8a6a8a', '#644a66', '#3e2a40'], roof: ['#3a2a5a', '#24183e', '#140c24'], iron: ['#c8c0e0', '#9088b0', '#5a5278'], panel: ['#1a1428', '#120e1c'], ink: '#0a0612', trim: '#ffe08a', flag: '#dc3a2e', flagDk: '#8f1418' },
   stack: { stone: ['#ece4d4', '#cfc2a8', '#9e8f74', '#6c604c'], wood: ['#e0a868', '#b87a40', '#7a4c22'], roof: ['#73adff', '#2f6fe0', '#1a429c'], iron: ['#b8c2d2', '#8490a4', '#505a6c'], panel: ['#3a3446', '#2a2636'], ink: '#221c2a', trim: '#ffd25a', flag: '#2f7bff', flagDk: '#1b46b8' },
+  // 第六篇
+  loess: { stone: ['#ecd2a0', '#d0ae74', '#a07e4c', '#6e5432'], wood: ['#9a6a3c', '#76502a', '#4a3016'], roof: ['#73adff', '#2f6fe0', '#1a429c'], iron: ['#a8a296', '#7a7468', '#4a463e'], panel: ['#4a3420', '#382718'], ink: '#24170c', trim: '#ffe08a', flag: '#dc3a2e', flagDk: '#8f1418' },
+  coral: { stone: ['#f8e6e0', '#e6c0b6', '#bc8e86', '#8a5e58'], wood: ['#4ab0a4', '#2e867c', '#1a5852'], roof: ['#73adff', '#2f6fe0', '#1a429c'], iron: ['#b8c8d0', '#86a0aa', '#4e6a76'], panel: ['#123448', '#0c2636'], ink: '#081a26', trim: '#ffe08a', flag: '#dc3a2e', flagDk: '#8f1418' },
   dune: { stone: ['#f4dcaa', '#ddb878', '#b08850', '#7a5a30'], wood: ['#a8784a', '#7e5630', '#4e3418'], roof: ['#3aa0a0', '#22787a', '#14504f'], iron: ['#c4a46c', '#957844', '#5e4826'], panel: ['#3a2814', '#2a1c0c'], ink: '#24160a', trim: '#ffd27a', flag: '#dc3a2e', flagDk: '#8f1418' }
 };
 // 每一關雙方的城樓一模一樣，只有屋瓦和旗子分顏色：我方藍、敵方紅（藍圖的外觀名稱後面接 @0、@1）

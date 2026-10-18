@@ -202,6 +202,11 @@ function uiEvent(t, a, b, c, d, e) {
     case 'swivel': if (c === 0) once('sw0', '你的兵被敵軍的轉向彈打到：他下一發的砲口往上轉了一截（頭上有個轉圈的箭頭），虛線已經照轉過的畫', 1); break;
     case 'anchorin': if (c === 1) once('an1', '敵軍的引力錨釘在你的城上了：它會把附近的磚往它那邊吸一陣子。敵軍下一輪開火時它才收起來', 1); break;
     case 'netcatch': if (c === 1 && (d || e)) once('nt1', '敵軍的拖網把你城邊的磚和兵拖出去了：掉進太空就回不來，兵別站在城的邊上', 1); break;
+    // 第三十二關
+    case 'floatin': if (c === 1) once('fi1', d ? '敵軍的浮囊把你的兵拔出城了：兵會慢慢沉下來，落在哪裡就從哪裡繼續打' : '敵軍的浮囊綁在你的城上，正把那一塊往上拔：浮囊兩秒多就破', 1); break;
+    case 'mineboom': if (c === 1) once('mb1', '敵軍的水雷從底下炸開：水雷落在你的城裡會往上浮，碰到樓板、兵就炸', 1); break;
+    // 第三十一關：城腳被挖
+    case 'soilblast': if (S.soil && d > 5) { const st = S.st[0]; if (a > st.fx0 - 4 && a < st.fx1 + 4 && b < 2) once('so1', '敵軍挖到你的城腳了：城腳下的土被挖空，城會往坑裡歪。夯土兵每一輪開火時會把土夯回去', 1); } break;
     // 第二十九關：攻下一座、挑卡、推進
     case 'siegepick': $('cards').hidden = true; break;          // 自己挑、或是太久沒挑自動挑了：卡片收起來
     case 'siegeclear': banner('攻下' + siegeName(a) + '！', 'gold', '第' + numZh(a + 1) + '座'); later(1500, cardsShow); break;

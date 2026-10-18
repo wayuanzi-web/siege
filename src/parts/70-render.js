@@ -1307,7 +1307,8 @@ function drawShots(c) {
   }
   c.setTransform(1, 0, 0, 1, sx, sy);
   // 火箭和砲彈拖一點煙
-  if (!FX.low) for (let i = RD.frame % 5; i < n; i += 5) { const id = WL[SH.w[i]].id; if (id === 'rocket' || id === 'bomb' || id === 'drop' || id === 'cluster') part(P_SMOKE, SH.x[i], SH.y[i], rndS() * 2, rndS() * 2, 0.45, id === 'rocket' ? 0.8 : 1.3, C_GRAY); else if (id === 'acid') part(P_EMBER, SH.x[i], SH.y[i], rndS() * 3, -2 - Math.random() * 4, 0.4, 0.5, C_GREEN); else if (id === 'wind') part(P_DUST, SH.x[i], SH.y[i], rndS() * 6, rndS() * 6, 0.4, 0.9, C_WHITE); else if (id === 'sticky') part(P_SPARK, SH.x[i], SH.y[i], rndS() * 6, rndS() * 6, 0.2, 0.3, C_GOLD); else if (id === 'magnet') part(P_SPARK, SH.x[i], SH.y[i], rndS() * 8, rndS() * 8, 0.2, 0.3, C_SKY); else if (id === 'fire') part(P_EMBER, SH.x[i], SH.y[i], rndS() * 3, rndS() * 3, 0.35, 0.6, C_ORANGE); else if (id === 'ice') part(P_SPARK, SH.x[i], SH.y[i], rndS() * 4, rndS() * 4, 0.25, 0.3, C_ICE); else if (id === 'dark') part(P_EMBER, SH.x[i], SH.y[i], rndS() * 3, rndS() * 3, 0.3, 0.6, C_PURPLE); }
+  if (!FX.low && S.deep) for (let i = RD.frame % 3; i < n; i += 3) part(P_BUBBLE, SH.x[i] + rndS() * 0.3, SH.y[i] + rndS() * 0.3, rndS() * 1.5, 2 + Math.random() * 3, 0.7 + Math.random() * 0.5, 0.18 + Math.random() * 0.2, C_WHITE);          // 第三十二關：水裡的砲彈拖著一串氣泡
+  else if (!FX.low) for (let i = RD.frame % 5; i < n; i += 5) { const id = WL[SH.w[i]].id; if (id === 'rocket' || id === 'bomb' || id === 'drop' || id === 'cluster') part(P_SMOKE, SH.x[i], SH.y[i], rndS() * 2, rndS() * 2, 0.45, id === 'rocket' ? 0.8 : 1.3, C_GRAY); else if (id === 'acid') part(P_EMBER, SH.x[i], SH.y[i], rndS() * 3, -2 - Math.random() * 4, 0.4, 0.5, C_GREEN); else if (id === 'wind') part(P_DUST, SH.x[i], SH.y[i], rndS() * 6, rndS() * 6, 0.4, 0.9, C_WHITE); else if (id === 'sticky') part(P_SPARK, SH.x[i], SH.y[i], rndS() * 6, rndS() * 6, 0.2, 0.3, C_GOLD); else if (id === 'magnet') part(P_SPARK, SH.x[i], SH.y[i], rndS() * 8, rndS() * 8, 0.2, 0.3, C_SKY); else if (id === 'fire') part(P_EMBER, SH.x[i], SH.y[i], rndS() * 3, rndS() * 3, 0.35, 0.6, C_ORANGE); else if (id === 'ice') part(P_SPARK, SH.x[i], SH.y[i], rndS() * 4, rndS() * 4, 0.25, 0.3, C_ICE); else if (id === 'dark') part(P_EMBER, SH.x[i], SH.y[i], rndS() * 3, rndS() * 3, 0.3, 0.6, C_PURPLE); }
 }
 
 /* ---------- 特效 ---------- */
@@ -1513,6 +1514,7 @@ function renderFrame(dt, rdt) {
   if (FX.shx || FX.shy) { c.fillStyle = '#0d1019'; c.fillRect(0, 0, V.W, V.H); }
   c.setTransform(1, 0, 0, 1, FX.shx, FX.shy);
   sceneBack(c, t, dt);
+  drawSoil(c, t);          // 第三十一關：炸得出坑的黃土（71-soil-draw）
   drawTwister(c, t);          // 第十四關：遠處的龍捲風
   drawDecals(c);          // 地上的焦痕
   drawWildBack(c, t);          // 第二十一關：古樹的樹冠（在樹幹後面）
@@ -1540,6 +1542,7 @@ function renderFrame(dt, rdt) {
   drawDummies(c, t);          // 第二十七關：誘餌草人
   drawAnchors(c, t);          // 第二十八關：引力錨
   drawLadders(c, t);          // 第二十九關：雲梯
+  drawDeepObjs(c, t);          // 第三十二關：水雷、浮囊
   drawArms(c, t);
   drawCraftFront(c, t);          // 第四篇：傳送門、鉤索、銅鏡
   drawWildFront(c, t);          // 第四篇第二批：地道、流沙（蓋住陷進去的城腳）

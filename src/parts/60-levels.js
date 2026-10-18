@@ -591,6 +591,36 @@ const LEVELS = [
     boss: { p2: 0.66, p3: 0.33, tele: 1, lines: 'lord', names: { barrage: '乾坤連射' }, moves: [['barrage', null, null], ['judge', null, 'barrage', null], ['flip', null, 'judge', 'barrage']], rest: ['flip'] },
     wind: { max: 3, at: 3 },
     sudden: 16
+  },
+  /* ===== 第六篇「天工」：戰場本身就能被改造 ===== */
+  {
+    name: '崩土高原', sayTop: 1, tag: '黃土炸得出坑・挖城腳・堆土丘', theme: 30, castle: 'LOESS', blockHp: 2.2, rules: { ff: 1, crit: 1, elem: 1 },
+    tip: '這一關的地面是黃土，炸得出坑。城腳下的土被挖掉，城基就跟著掉下去，整座城往那邊歪（底下深色的岩層挖不下去）。崩土兵的崩土彈先鑽進土裡才炸，專挖城腳；夯土兵的夯土彈堆一座土丘，能擋平射、填自己城下的坑、把敵兵埋住。中間的土塬越打越低',
+    hints: [{ r: 1, t: '地面是黃土：每一炸都會挖出一個坑。城腳下的土被挖空，城基就掉下去、整座城歪一邊（深色的岩層挖不下去）', ok: () => true },
+      { r: 1, t: '崩土兵的崩土彈落地先鑽進土裡才炸，挖出一個大坑：瞄敵城城腳旁邊的地面，挖在城的一頭最好（整座城往那邊歪）', ok: () => S.team[0].units.some((u) => u.alive && u.type === 'digger') },
+      { r: 2, t: '夯土兵的夯土彈落在哪裡就堆一座土丘：堆在站在地上的敵兵腳下，把他埋住一輪；也能填平自己城下被挖的坑', ok: () => S.team[0].units.some((u) => u.alive && u.type === 'rammer') },
+      { r: 3, t: '中間的土塬擋住平射，打它會越打越低；打到只剩岩心，兩邊的一樓就互相看得到了', ok: () => true }],
+    soil: { x0: -46, x1: 158, k: 0.42,
+      surf: [[-46, 0], [42.5, 0], [46, -4.5], [49, -4.5], [50.5, 0.5], [52, 5.8], [54, 8.4], [56, 9.2], [58, 8.4], [60, 5.8], [61.5, 0.5], [63, -4.5], [66, -4.5], [69.5, 0], [158, 0]],
+      bed: [[-46, -3], [42, -3], [45.5, -6.5], [50, -6.5], [52.5, 3.4], [54.5, 4.6], [57.5, 4.6], [59.5, 3.4], [62, -6.5], [66.5, -6.5], [70, -3], [158, -3]] },
+    me: { crew: ['digger', 'rammer', 'bomb', 'digger', 'drill', 'rocket'] },
+    foe: { crew: ['digger', 'bomb', 'rammer', 'rocket', 'digger', 'bolt'], hp: 1.0, dmg: 1.3, open: 0.55, ai: { err: 2.8, think: 1.1, gate: 0, hate: 0, skill: 0.6, sap: 0.6, warm: 1.6 } },
+    wind: { max: 4, at: 2 },
+    sudden: 12
+  },
+  {
+    name: '海底龍宮', sayTop: 1, tag: '水下・水阻與浮力・上下層海流', theme: 31, castle: 'CORAL', blockHp: 2.5, rules: { ff: 1, crit: 1, elem: 1 },
+    tip: '整個戰場在水裡：砲彈有水阻，飛不遠、弧線扁；海流分上下兩層，往相反的方向推（上面寫著）。被打鬆的木頭會浮走，石頭慢慢沉，水裡點不著火。魚雷不吃水阻和海流；水雷停在落點再往上浮，碰到上面的樓板、兵就炸；浮囊把磚和兵往上拔出城',
+    hints: [{ r: 1, t: '水裡的砲彈有水阻：飛不遠、弧線比較扁。海流分上下兩層往相反的方向推（上面寫著），虛線已經算進去了', ok: () => true },
+      { r: 1, t: '水雷兵的水雷落在哪裡就停在那裡，過一下往上浮，碰到上面的東西就炸：丟進敵城的房間裡，從樓板底下炸', ok: () => S.team[0].units.some((u) => u.alive && u.type === 'miner') },
+      { r: 2, t: '浮囊兵的浮囊綁在打到的磚或敵兵身上往上拔：拔走撐著樓板的那一塊，上面跟著垮；打中敵兵把他拔出城', ok: () => S.team[0].units.some((u) => u.alive && u.type === 'floater') },
+      { r: 2, t: '魚雷不吃水阻、不吃海流：其他的砲彈打不到的遠處、高處，交給魚雷兵', ok: () => S.team[0].units.some((u) => u.alive && u.type === 'torper') }],
+    ground: [[-46, 0], [158, 0]],
+    deep: { drag: 0.42, gk: 0.78, cur: { y: 16, max: 5, at: 1 } },
+    extra: [{ castle: 'REEF', x: MID }],
+    me: { crew: ['torper', 'miner', 'floater', 'torper', 'bomb', 'bolt'] },
+    foe: { crew: ['torper', 'floater', 'miner', 'bomb', 'torper', 'rocket'], hp: 1.0, dmg: 1.1, open: 0.55, ai: { err: 2.8, think: 1.1, gate: 0, hate: 0, skill: 0.6, sap: 0.6, warm: 1.6 } },
+    sudden: 12
   }
 ];
 

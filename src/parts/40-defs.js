@@ -152,9 +152,19 @@ const WL = [
   { id: 'mirage', n: 1, gap: 0, dmg: 6, r: 1.6, J: 60, ud: 6, kind: K_BLAST, mirage: { len: 3.6, hp: 80 }, ai: { dmg: 10, r: 1.6, ud: 6 } },
   { id: 'star', n: 1, gap: 0, dmg: 8, r: 1.8, J: 80, ud: 8, kind: K_BLAST, starmark: 1, ai: { dmg: 46, r: 4, ud: 26 } },
   { id: 'starfall', dmg: 46, r: 4.4, J: 1100, ud: 30, kind: K_HEAVY },
-  { id: 'scale', n: 1, gap: 0, fan: 3, dmg: 13, r: 3.4, J: 260, ud: 14, kind: K_DARK }
+  { id: 'scale', n: 1, gap: 0, fan: 3, dmg: 13, r: 3.4, J: 260, ud: 14, kind: K_DARK },
+  /* ---- 第六篇第一批（54-soil、54-deep） ----
+     quake 崩土彈：落在地上先鑽進土裡 dig 那麼深才炸，挖坑的半徑是爆炸半徑的 k 倍（一般的砲彈 0.55 倍）；打在磚上照平常炸 */
+  { id: 'quake', n: 1, gap: 0, dmg: 16, r: 3.6, J: 760, ud: 16, kind: K_HEAVY, soil: { k: 1.55, dig: 2.6 }, ai: { dmg: 30, r: 4.2, ud: 14 } },
+  /* torp 魚雷：自己推著走，不吃水阻、不吃海流（gk 重力剩幾倍）
+     mine 水雷：停在打到的地方，過一下往上浮，碰到上面的東西就炸（mineboom）；直接打中敵兵當場炸
+     buoy 浮囊：綁在打到的磚、兵上往上拔（F：拔的力道是它自己重量的幾倍、t 拔幾秒） */
+  { id: 'torp', n: 1, gap: 0, dmg: 30, r: 3.6, J: 720, ud: 18, kind: K_HEAVY, gk: 0.55, torp: 1 },
+  { id: 'mine', n: 1, gap: 0, dmg: 6, r: 0, J: 0, ud: 8, kind: K_BLAST, mine: 1, ai: { dmg: 40, r: 4.4, ud: 24 } },
+  { id: 'mineboom', dmg: 40, r: 4.4, J: 900, ud: 26, kind: K_HEAVY },
+  { id: 'buoy', n: 1, gap: 0, dmg: 6, r: 1.6, J: 80, ud: 6, kind: K_BLAST, buoy: { F: 1.6, t: 2.2 }, ai: { dmg: 34, r: 2, ud: 14 } }
 ];
-const WPN = {}; WL.forEach((w, i) => { w.i = i; WPN[w.id] = w; if (w.chain || w.drill || w.stick || w.pierce || w.hook || w.warp || w.seed || w.boom || w.mole || w.stake || w.flare || w.grav || w.slab || w.pour || w.shove || w.swivel || w.decoy || w.anchor || w.net || w.ram || w.ladder || w.alter || w.mirage || w.starmark) w.special = 1; });          // special：打到東西時有自己的打法（51-arms 的 armsHit、54-craft 的 craftHit）
+const WPN = {}; WL.forEach((w, i) => { w.i = i; WPN[w.id] = w; if (w.chain || w.drill || w.stick || w.pierce || w.hook || w.warp || w.seed || w.boom || w.mole || w.stake || w.flare || w.grav || w.slab || w.pour || w.shove || w.swivel || w.decoy || w.anchor || w.net || w.ram || w.ladder || w.alter || w.mirage || w.starmark || w.soil || w.mine || w.buoy) w.special = 1; });          // special：打到東西時有自己的打法（51-arms 的 armsHit、54-craft 的 craftHit）
 
 /* 兵種。w 用哪種砲彈；flak 防空（每一輪射下幾發飛過來的砲彈）；bal 放轟炸氣球 */
 const UNIT = {
@@ -210,10 +220,15 @@ const UNIT = {
   mirage: { name: '鏡影兵', w: 'mirage', hp: 100, craft: 1, blurb: '鏡影彈飛到最高點就停在半空變成一面鏡子：對方的砲彈打到它就彈回去。看準敵軍預告的紅線，把鏡子擺在路上' },
   star: { name: '星盤師', w: 'star', hp: 90, craft: 1, blurb: '星盤彈落在哪裡，就在那裡標一個星位：這一回合結束時，一顆流星從天上直直砸下來（護罩擋不住）' },
   lord: { name: '乾坤魔君', w: 'scale', hp: 520, big: 1, boss: 1, blurb: '最後的魔王：預告自己的砲擊，還會天秤審判（兩邊的城防拉成一樣）、乾坤倒轉（天地倒轉，沒罩住的城被拋起來再摔下去）' },
+  digger: { name: '崩土兵', w: 'quake', hp: 100, craft: 1, blurb: '崩土彈落在地上先鑽進土裡才炸開，挖出一個大坑：挖空敵城腳下的土，城基跟著掉下去，整座城歪掉（打在磚上只是小小一炸）' },
+  rammer: { name: '夯土兵', w: null, hp: 115, craft: 1, tamp: 7, blurb: '不開火：你每一輪開火時，他把自己城腳下被挖掉的土夯回去（城腳底下的坑一次填回一大塊），城就不會一直往坑裡陷；城下沒有坑，就在城前堆一道土堤擋平射' },
+  torper: { name: '魚雷兵', w: 'torp', hp: 100, craft: 1, blurb: '魚雷自己推著走：水裡別的砲彈都被水阻拖慢、被海流推偏，只有魚雷又遠又準' },
+  miner: { name: '水雷兵', w: 'mine', hp: 95, craft: 1, blurb: '水雷落在哪裡就停在那裡，過一下開始往上浮，碰到上面的樓板、屋頂、兵就炸：丟進敵城的房間裡，從底下炸樓板（直接打中敵兵當場炸）' },
+  floater: { name: '浮囊兵', w: 'buoy', hp: 95, craft: 1, blurb: '浮囊綁在打到的磚或敵兵身上，把它往上拔出城（兩秒多浮囊就破）：拔走撐著樓板的那一塊、把兵拔出城外' },
   drum: { name: '震地鼓手', w: 'stake', hp: 105, craft: 1, blurb: '先把鼓樁打進敵城或城前的地上；之後你每一輪開火，他擂一次鼓，每根鼓樁震一圈：底層的磚、兵都受傷，流沙上的城陷得更快' }
 };
 // 演武場選兵用的順序：第一到三篇的十八種（魔王不算），再接第四篇的新兵
-const UNIT_LIST = ['rocket', 'bolt', 'bomb', 'fire', 'ice', 'zap', 'flak', 'bal', 'stone', 'chain', 'drill', 'cluster', 'sapper', 'magnet', 'wind', 'acid', 'sniper', 'eng', 'hook', 'weight', 'warp', 'mirror', 'vine', 'axe', 'mole', 'drum', 'flare', 'glider', 'antigrav', 'time', 'press', 'rivet', 'jar', 'oilpot', 'alch', 'shove', 'swivel', 'decoy', 'boost', 'anchor', 'net', 'ram', 'ladder', 'alter', 'mirage', 'star'];
+const UNIT_LIST = ['rocket', 'bolt', 'bomb', 'fire', 'ice', 'zap', 'flak', 'bal', 'stone', 'chain', 'drill', 'cluster', 'sapper', 'magnet', 'wind', 'acid', 'sniper', 'eng', 'hook', 'weight', 'warp', 'mirror', 'vine', 'axe', 'mole', 'drum', 'flare', 'glider', 'antigrav', 'time', 'press', 'rivet', 'jar', 'oilpot', 'alch', 'shove', 'swivel', 'decoy', 'boost', 'anchor', 'net', 'ram', 'ladder', 'alter', 'mirage', 'star', 'digger', 'rammer', 'torper', 'miner', 'floater'];
 const UNIT_OLD = 18;          // 前三篇的兵有幾種（演武場的軍牌上，後面的標「新」）
 Object.keys(UNIT).forEach((k) => { UNIT[k].id = k; });
 
@@ -737,6 +752,28 @@ const CASTLES = {
     '===_____===',
     'S4SJ...JS5S',
     '###########'] },
+  /* 第三十一關：崩土高原。黃土夯成的窯洞堡：頂樓一間（1、2 號），兩側的土樓（3、4 號），底下兩側的窯洞（5、6 號），中間一間挑高的大廳。
+     城蓋在炸得出坑的黃土上（城腳下的土被挖掉，城基跟著掉下去） */
+  LOESS: { skin: 'loess', gf: 1, nofound: 1, wch: { '=': 0.6 }, map: [
+    '   ^^^^^   ',
+    '   S1.2S   ',
+    '^^^_____^^^',
+    'S3SS...SS4S',
+    '===S...S===',
+    'S.SS...SS.S',
+    'S5SS...SS6S',
+    '###########'] },
+  /* 第三十二關：海底龍宮。珊瑚石砌的龍宮：頂樓一間（1、2 號），兩側的木頭閣樓（3、4 號，木柱打斷了會浮走），底下兩側的珊瑚洞（5、6 號），中間一間挑高的大殿 */
+  CORAL: { skin: 'coral', gf: 1, nofound: 1, wch: { '=': 0.6 }, map: [
+    '   ^^^^^   ',
+    '   S1.2S   ',
+    '^^^_____^^^',
+    '|3|S...S|4|',
+    '===S...S===',
+    'S.SS...SS.S',
+    'S5SS...SS6S',
+    '###########'] },
+  REEF: { skin: 'coral', map: ['  AA  ', ' AAAA ', 'AAAAAA'] },          // 第三十二關：中間的珊瑚礁（打不壞）
   // 第二十三關：戰場中間一塊黑黝黝的大岩石（打不壞）
   NIGHTROCK: { skin: 'night', map: ['  AA  ', ' AAAA ', 'AAAAAA'] },
   // 第十七關：中間的礦脈（一塊一塊的岩石疊成小山，打得碎：越打越低，上層慢慢露出來）

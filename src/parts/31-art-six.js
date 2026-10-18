@@ -1,0 +1,91 @@
+/* ===== 31-art-six: 第六篇的新兵、新砲彈怎麼畫（設計座標跟 30-art 一樣：兵 64×64、頭朝右；砲彈 32×16） ===== */
+Object.assign(UNIT_ART, {
+  digger(c, side, P) {
+    // 崩土兵：頭上綁著汗巾、背上一捆短鎬，手上抱著一顆尖頭的崩土彈（鑽頭一圈一圈的螺紋）
+    uShadow(c);
+    c.save(); c.translate(14, 30); c.rotate(-0.5);
+    c.strokeStyle = '#6a4626'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(0, 14); c.lineTo(0, -12); c.stroke();
+    c.beginPath(); c.moveTo(-7, -12); c.quadraticCurveTo(0, -16, 7, -12); c.lineWidth = 2.6; c.strokeStyle = '#8a929e'; c.stroke();
+    c.restore();
+    kLegs(c, P); kBody(c, P); uArm(c, P, 21, 38); kHead(c, side, P);
+    rrect(c, 20, 10, 24, 4.4, 2); fs(c, '#e8d8b0', '#5a4626', 1.1); c.fillStyle = side ? '#c0302a' : '#2a6ad8'; c.fillRect(20, 12.2, 24, 1.2);
+    c.save(); c.translate(46, 36); c.rotate(0.25);
+    ell(c, -2, 0, 7, 6); fs(c, lg(c, 0, -6, 0, 6, [0, '#c49a64', 1, '#6a4422']), '#2a1608', 1.2);
+    poly(c, [4, -5, 13, 0, 4, 5]); fs(c, lg(c, 4, -5, 4, 5, [0, '#dfe4ec', 1, '#5a5f6a']), '#1a1c22', 1.1);
+    c.strokeStyle = '#3a3f48'; c.lineWidth = 0.9; c.beginPath(); for (const x of [6, 8.5, 11]) { c.moveTo(x, -4 + (x - 4) * 0.5); c.lineTo(x + 1.4, 4 - (x - 4) * 0.5); } c.stroke();
+    c.restore();
+    uArm(c, P, 42, 38);
+  },
+  rammer(c, side, P) {
+    // 夯土兵：草帽、赤膊披著短褂，雙手握著一根大木夯（夯頭一大塊圓木），背上一筐土
+    uShadow(c);
+    rrect(c, 9, 26, 13, 15, 3); fs(c, '#a8804a', '#4a3216', 1.2);
+    c.strokeStyle = '#6a4a22'; c.lineWidth = 0.9; for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(9, 29 + k * 3.4); c.lineTo(22, 29 + k * 3.4); c.stroke(); }
+    ell(c, 15.5, 25.5, 7.5, 3); fs(c, '#b48a52', '#5a3a1a', 1);
+    kLegs(c, P); kBody(c, P); uArm(c, P, 22, 38); kHead(c, side, P);
+    ell(c, 32, 13, 16, 3.6); fs(c, '#e8c870', '#7a5a1a', 1.2); rrect(c, 24, 5.5, 16, 8, 3); fs(c, '#e8c870', '#7a5a1a', 1.2); c.fillStyle = side ? '#c0302a' : '#2a6ad8'; c.fillRect(24, 10.5, 16, 2);
+    c.strokeStyle = '#7a5226'; c.lineWidth = 2.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(44, 20); c.lineTo(48, 48); c.stroke();
+    rrect(c, 41, 46, 14, 9, 2.4); fs(c, lg(c, 41, 46, 55, 46, [0, '#c49a64', 0.5, '#8e6434', 1, '#6a4422']), '#2a1608', 1.3);
+    c.strokeStyle = '#3a2410'; c.lineWidth = 1; c.beginPath(); c.moveTo(41, 49); c.lineTo(55, 49); c.moveTo(41, 52.5); c.lineTo(55, 52.5); c.stroke();
+    c.strokeStyle = '#4a3216'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(40, 28); c.lineTo(50, 28); c.stroke();
+    uArm(c, P, 44, 27); uArm(c, P, 46, 36);
+  },
+  torper(c, side, P) {
+    // 魚雷兵：潛水頭盔（圓窗），肩上扛著一枚魚雷（尾巴一個螺旋槳）
+    uShadow(c); kLegs(c, P); kBody(c, P); uArm(c, P, 21, 38); kHead(c, side, P);
+    c.beginPath(); c.arc(32, 16, 13.5, 0, TAU); fs(c, 'rgba(190,236,255,.28)', '#3a5a6a', 1.8);
+    c.strokeStyle = '#c8a050'; c.lineWidth = 2.2; c.beginPath(); c.arc(32, 16, 13.5, Math.PI * 0.75, Math.PI * 1.25); c.stroke();
+    c.save(); c.translate(38, 24); c.rotate(-0.12);
+    rrect(c, -14, -4, 26, 8, 4); fs(c, lg(c, 0, -4, 0, 4, [0, '#e8ecf2', 0.5, '#9aa2b0', 1, '#5a6270']), '#1a1c22', 1.2);
+    ell(c, 12, 0, 4, 4); fs(c, side ? '#e8402e' : '#3a7ae8', '#1a1c22', 1.1);
+    c.fillStyle = '#5a5f6a'; poly(c, [-14, -4, -18, -7, -18, 7, -14, 4]); c.fill(); c.strokeStyle = '#c8a050'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(-19, -5); c.lineTo(-19, 5); c.stroke();
+    c.restore();
+    uArm(c, P, 44, 30);
+  },
+  miner(c, side, P) {
+    // 水雷兵：膠皮潛水衣，手上捧著一顆帶觸角的水雷（頂上一顆紅燈）
+    uShadow(c); kLegs(c, P); kBody(c, P); uArm(c, P, 21, 38); kHead(c, side, P);
+    c.fillStyle = '#2a3a48'; c.beginPath(); c.arc(32, 14, 12, Math.PI, 0); c.fill(); c.fillRect(20, 13, 24, 2.6);
+    c.save(); c.translate(47, 38);
+    c.strokeStyle = '#1a1e26'; c.lineWidth = 1.4; c.beginPath(); for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; c.moveTo(Math.cos(a) * 6, Math.sin(a) * 6); c.lineTo(Math.cos(a) * 9, Math.sin(a) * 9); } c.stroke();
+    c.beginPath(); c.arc(0, 0, 6.6, 0, TAU); fs(c, rg(c, -2, -2, 0.5, 8, [0, '#8a909c', 0.5, '#3a3f4a', 1, '#14171c']), '#0e1014', 1.1);
+    c.fillStyle = side ? '#e8402e' : '#3d86ff'; c.fillRect(-6.6, -1, 13.2, 2); c.fillStyle = '#ff5a3a'; c.beginPath(); c.arc(0, -6.8, 1.5, 0, TAU); c.fill();
+    c.restore();
+    uArm(c, P, 41, 40); uArm(c, P, 52, 40);
+  },
+  floater(c, side, P) {
+    // 浮囊兵：背著一大捆摺好的帆布浮囊，手上拿著一個鼓起來的小浮囊（繩子一頭綁著鉤子）
+    uShadow(c);
+    rrect(c, 9, 24, 13, 18, 4); fs(c, '#d8b070', '#5a3a1a', 1.2); c.strokeStyle = '#7a5a2a'; c.lineWidth = 1; for (const y of [29, 34, 39]) { c.beginPath(); c.moveTo(9, y); c.lineTo(22, y); c.stroke(); }
+    kLegs(c, P); kBody(c, P); uArm(c, P, 22, 38); kHead(c, side, P);
+    c.fillStyle = '#2a3a48'; c.beginPath(); c.arc(32, 14, 12, Math.PI, 0); c.fill(); c.fillRect(20, 13, 24, 2.6);
+    ell(c, 50, 18, 7, 8.5); fs(c, rg(c, 47, 14, 0.5, 9, [0, '#fff4d8', 0.5, side ? '#e89a70' : '#e8c070', 1, side ? '#9a4a28' : '#9a6a28']), '#4a2a10', 1.2);
+    c.strokeStyle = '#4a2a10'; c.lineWidth = 1; c.beginPath(); c.moveTo(43, 18); c.quadraticCurveTo(50, 21, 57, 18); c.stroke();
+    c.strokeStyle = '#6a5030'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(50, 26.5); c.lineTo(47, 36); c.stroke();
+    uArm(c, P, 46, 36);
+  }
+});
+Object.assign(SHOT_ART, {
+  quake(c) {          // 崩土彈：一顆土黃色的鐵殼彈，前面一個螺紋鑽頭
+    ell(c, 11, 8, 8, 6); fs(c, lg(c, 0, 2, 0, 14, [0, '#d8b07a', 0.5, '#a07040', 1, '#5a3a1c']), '#2a1608', 1.1);
+    poly(c, [18, 3, 29, 8, 18, 13]); fs(c, lg(c, 18, 3, 18, 13, [0, '#e8ecf2', 1, '#5a5f6a']), '#1a1c22', 1);
+    c.strokeStyle = '#3a3f48'; c.lineWidth = 0.9; c.beginPath(); for (const x of [20, 23, 26]) { c.moveTo(x, 3.5 + (x - 18) * 0.42); c.lineTo(x + 1.6, 12.5 - (x - 18) * 0.42); } c.stroke();
+    c.fillStyle = 'rgba(255,240,200,.6)'; c.beginPath(); c.ellipse(9, 5.5, 3.5, 1.4, -0.3, 0, TAU); c.fill();
+  },
+  torp(c, side) {          // 魚雷：銀色長身、彈頭分敵我、尾巴的螺旋槳
+    rrect(c, 4, 4.5, 22, 7, 3.5); fs(c, lg(c, 0, 4.5, 0, 11.5, [0, '#f0f2f6', 0.5, '#9aa2b0', 1, '#5a6270']), '#1a1c22', 1);
+    ell(c, 26, 8, 3.4, 3.4); fs(c, side ? '#e8402e' : '#3a7ae8', '#1a1c22', 1);
+    poly(c, [4, 4.5, 1, 2, 1, 14, 4, 11.5]); c.fillStyle = '#5a5f6a'; c.fill();
+    c.strokeStyle = '#c8a050'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0.5, 3); c.lineTo(0.5, 13); c.stroke();
+  },
+  mine(c, side) {          // 水雷：黑鐵球一圈觸角
+    c.strokeStyle = '#1a1e26'; c.lineWidth = 1.1; c.beginPath(); for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; c.moveTo(16 + Math.cos(a) * 5, 8 + Math.sin(a) * 5); c.lineTo(16 + Math.cos(a) * 7.5, 8 + Math.sin(a) * 7.5); } c.stroke();
+    c.beginPath(); c.arc(16, 8, 5.4, 0, TAU); fs(c, rg(c, 14, 6, 0.4, 6.5, [0, '#8a909c', 0.5, '#3a3f4a', 1, '#14171c']), '#0e1014', 1);
+    c.fillStyle = side ? '#e8402e' : '#3d86ff'; c.fillRect(10.6, 7.2, 10.8, 1.6);
+  },
+  buoy(c, side) {          // 浮囊彈：一捆綁好的帆布囊，後面拖著一截繩子
+    ell(c, 18, 8, 7, 5.5); fs(c, lg(c, 0, 2.5, 0, 13.5, [0, '#f8e2b0', 0.5, side ? '#e89a70' : '#e8c070', 1, side ? '#9a4a28' : '#9a6a28']), '#4a2a10', 1);
+    c.strokeStyle = '#4a2a10'; c.lineWidth = 1; c.beginPath(); c.moveTo(15, 3); c.lineTo(15, 13); c.moveTo(21, 3); c.lineTo(21, 13); c.stroke();
+    c.strokeStyle = '#6a5030'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(11, 8); c.quadraticCurveTo(6, 5, 2, 9); c.stroke();
+  }
+});

@@ -115,7 +115,7 @@ function boomLayers(x, y, r, k, lit) {
 
 /* ---------- 地上的焦痕（爆炸貼著地面才有）：畫在一張透明的圖上，每一關開打時清掉 ---------- */
 function scorchAdd(x, gy, r, k, lit) {
-  if (FX.low || (S.water && x > S.water.x0 && x < S.water.x1 && gy < S.water.y)) return;
+  if (FX.low || S.soil || (S.water && x > S.water.x0 && x < S.water.x1 && gy < S.water.y)) return;          // 黃土（第三十一關）：坑本身就看得出來，焦痕會浮在挖空的地方
   const W = V.W, H = V.H; let cv = RD.decal; if (!cv || cv.width !== W || cv.height !== H) { cv = RD.decal = mkCanvas(W, H); RD.decalN = 0; }
   const c = cv.getContext('2d'), s = V.s, px = X(x), py = Y(gy) + s * 0.15, rx = s * r * (0.9 + Math.random() * 0.3), ry = Math.max(2, s * Math.min(0.7, r * 0.16));
   const col = k === K_ACID ? '60,110,30' : k === K_ICE ? '230,246,255' : k === K_DARK ? '60,20,70' : '24,16,12', a = k === K_ICE ? 0.4 : 0.38;

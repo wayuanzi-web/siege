@@ -56,6 +56,7 @@ function aiPtScore(side, x, y, w, amp, direct) {
   }
   const su = hpAll > 0 ? dmg / hpAll : 0;
   let sv = aiStructVal(side, x, y, w, amp) / (1 - fallTh());
+  if (S.soil) sv += soilAiVal(side, x, y, w, amp) / (1 - fallTh());          // 第三十一關：挖城腳下的土
   if (S.boss && side === 0) sv *= 0.3;          // 魔王城：城不會破，打城只是順便（壓到魔王、打掉魔晶另外算）
   if (S.beast && side === 0) sv += beastPtVal(x, y, w, amp);          // 機關巨獸：沒有城，打在牠身上扣多少血
   return (Math.max(su, sv) + 0.35 * Math.min(su, sv)) * AI_PK;
@@ -63,8 +64,10 @@ function aiPtScore(side, x, y, w, amp, direct) {
 const BOSS_W = 0.9;      // 魔王關：自動玩家特別想打魔王（打倒他才算贏，其他的兵只是順便）
 // 從砲口 (mx,my) 出發，tau 秒後要到 (tx,ty)，需要的初速（把風算進去）
 // gk、spd：這種砲彈的重力剩幾倍、打出去比瞄準的快幾倍（狙擊彈）。回傳的是「瞄準」的那個速度
-function aimFor(mx, my, tx, ty, tau, wind, out, gk, spd) {
-  const s = spd || 1; out[0] = (tx - mx - windDisp(wind, tau)) / tau / s; out[1] = (ty - my + 0.5 * GRAV * (gk || 1) * tau * tau) / tau / s; return out;
+function aimFor(mx, my, tx, ty, tau, wind, out, gk, spd, torp) {
+  const s = spd || 1;
+  if (S.deep && !torp) { deepAim(mx, my, tx, ty, tau, GRAV * (gk || 1), out); out[0] /= s; out[1] /= s; return out; }          // 第三十二關：水裡有阻力
+  out[0] = (tx - mx - windDisp(wind, tau)) / tau / s; out[1] = (ty - my + 0.5 * GRAV * (gk || 1) * tau * tau) / tau / s; return out;
 }
 function aimOk(vx, vy, dir) {
   const fx = vx * dir; if (fx <= 0) return false;
@@ -84,6 +87,7 @@ function gatePosAt(g, t, out) {
    R.mult：穿過幾倍的符（分成幾發）；R.amp：威力變成幾倍（滾地、打水漂、噴流、彈簧板）；R.fire、R.zap、R.frost：著火、帶電、結霜。
    path：給一個陣列就把每一步的位置記下來（瞄準線照著真的彈道畫：碰到冰鏡、噴流、黑洞會轉彎） */
 const _tr = { hit: 0, x: 0, y: 0, t: 0, mult: 1, gm: 0, o: null, obj: null, lan: null, gate: null, port: false, warp: false, rope: null, amp: 1, fire: false, zap: false, frost: false, roll: false, ev: false, ex: 0, ey: 0, evx: 0, evy: 0, et: 0 };
+const _tv = [0, 0];
 function simTrace(side, mx, my, vx, vy, wind, t0, kmax, wi, path) {
   const R = _tr; R.hit = 0; R.mult = 1; R.gm = 0; R.o = null; R.obj = null; R.lan = null; R.gate = null; R.port = false; R.warp = false; R.rope = null; R.amp = 1; R.fire = false; R.zap = false; R.frost = false; R.roll = false; R.ev = false; R.split = false;
   const dt = 1 / 30, own = S.st[side], foeT = S.team[1 - side], fst = S.st[1 - side], forces = AMP.jets.length || AMP.holes.length || AMP.vorts.length, gust = S.gust;
@@ -114,11 +118,13 @@ function simTrace(side, mx, my, vx, vy, wind, t0, kmax, wi, path) {
     }
     const wk = gust ? (t - dt * 0.5 >= gust.t ? gust.w : wind) : wind;          // 陣風（第十四關）：這一步吃的風
     if (bst && !boosted && t >= bst.at) { boosted = true; vx *= bst.k; vy *= bst.k; mass *= bst.m; }
-    vy -= GRAV * gk * dt; vx += wk * dt;
+    let dnx = 0, dny = 0;
+    if (S.deep) { let px = x, py = y; for (let q2 = 0; q2 < 2; q2++) { _tv[0] = vx; _tv[1] = vy; deepMove(W, gk, STEP, py, _tv); vx = _tv[0]; vy = _tv[1]; px += vx * STEP; py += vy * STEP; } dnx = px; dny = py; }          // 第三十二關：水裡照戰局一樣一小步一小步走（瞄準線才準）
+    else { vy -= GRAV * gk * dt; vx += wk * dt; }
     if (W.mirage && vy <= 0 && t > 0.25 && !inOwn) { R.x = x; R.y = y; return end(7); }          // 鏡影彈（第三十關）：飛到最高點就停下來變成鏡子（瞄準線畫到這裡）
     if (!R.ev) { for (const o of AMP.jets) if (x > o.x0 && x < o.x1 && Math.abs(y - o.y) < o.hh && vx * o.U > 0) evt(x, y, vx, vy); for (const o of AMP.holes) if (o.on && (x - o.x) * (x - o.x) + (y - o.y) * (y - o.y) < o.R * o.R) evt(x, y, vx, vy); }
     if (forces) { load(); const f = ampForces(dt); if (f === 2) { R.x = x; R.y = y; return end(5); } vx = SA.vx; vy = SA.vy; mass = SA.mass; kk = SA.k; }
-    let nx = x + vx * dt + (gust ? -wk * STEP * STEP : cx), ny = y + vy * dt + cy;
+    let nx = S.deep ? dnx : x + vx * dt + (gust ? -wk * STEP * STEP : cx), ny = S.deep ? dny : y + vy * dt + cy;
     for (const g of S.gates) {
       if (g.dead || (mask & g.bit)) continue;
       gatePosAt(g, t0 + t, _gp);
@@ -212,16 +218,19 @@ function volleyEvent(side, lead, ax, ay) {
   const T = S.team[side], m = muzzle(lead, T.dir), R = simTrace(side, m[0], m[1], ax, ay, S.wind, S.time, undefined, lead.w ? lead.w.i : 0);
   _ve.ok = R.ev; _ve.x = R.ex; _ve.y = R.ey; _ve.vx = R.evx; _ve.vy = R.evy; return _ve;
 }
+const _va = [0, 0], _vf = [0, 0];
 function volleyAim(side, u, ax, ay, E, out) {
   out[0] = ax; out[1] = ay;
   if (!E || !E.ok || S.astro) return out;          // 太空（第二十八關）：衛星把彈道吸彎，算不準收斂；全隊照帶頭的角度和力道打
   const dir = S.team[side].dir, m = muzzle(u, dir), mx = m[0], my = m[1], wind = S.wind, ta = Math.atan2(E.vy, E.vx), sp0 = Math.hypot(E.vx, E.vy);
   const W = u.w || {}, g = GRAV * (W.gk || 1) * (S.gk || 1), spd = W.spd || 1;          // 狙擊彈：重力小、打出去比瞄準的快（算出來的初速再換回瞄準的速度）
   let best = 1e9;
+  const deep = S.deep && !W.torp;          // 第三十二關：水裡有阻力
   for (let tau = spd > 1 ? 0.12 : 0.25; tau <= 4.5; tau += 0.05) {
-    const vx = (E.x - mx - windDisp(wind, tau)) / tau, vy = (E.y - my + 0.5 * g * tau * tau) / tau;
+    let vx, vy, avx, avy;
+    if (deep) { deepAim(mx, my, E.x, E.y, tau, g, _va, _vf); vx = _va[0]; vy = _va[1]; avx = _vf[0]; avy = _vf[1]; }
+    else { vx = (E.x - mx - windDisp(wind, tau)) / tau; vy = (E.y - my + 0.5 * g * tau * tau) / tau; avx = vx + windVel(wind, tau); avy = vy - g * tau; }
     if (!aimOk(vx / spd, vy / spd, dir)) continue;
-    const avx = vx + windVel(wind, tau), avy = vy - g * tau;
     let da = Math.abs(Math.atan2(avy, avx) - ta); if (da > Math.PI) da = TAU - da;
     const err = da + 0.25 * Math.abs(Math.hypot(avx, avy) - sp0) / Math.max(10, sp0);
     if (err < best) { best = err; out[0] = vx / spd; out[1] = vy / spd; }
@@ -290,12 +299,13 @@ function aiBegin(T) {
     tg.push({ x: wp.x, y: Math.max(wy + 1.2, wp.y + 1), w: c.bow ? 0.95 : 0.7, hull: c });
   }
   if (fuseMode) { tg.length = 0; tg.push({ x: F.x[0], y: F.y[0] + 0.6, w: 1.5, fuse: F }); }
+  if (S.soil && !fuseMode && rnd() < 0.35 + (A.sap || 0) * 0.5) soilAiTargets(side, fst, tg);          // 第三十一關：挖城腳
   // 這一關中間的放大（冰鏡、噴流、水面、雷雲、稜鏡、彈簧板、滾石坡）：瞄它的入口，打出去之後照最後打到什麼來評分
   if (S.gears && !fuseMode) { gearAiPrep(side); for (const o of S.gears) if (o.side !== side && Math.max(gearGain(side, o, 1), gearGain(side, o, -1)) > 0.3) tg.push({ x: o.x, y: o.y, w: 1, gear: o }); }          // 對方的齒輪砲台：轉一格就對著它自己的城
   if (!fuseMode && A.useGate) for (const p of ampAims(side)) tg.push({ x: p.x, y: p.y, w: p.w || 1, amp: 1, lo: p.lo, hi: p.hi });
   const LW = lead.w || {}, lgk = (LW.gk || 1) * (S.gk || 1), lsp = LW.spd || 1;
   for (const t of tg) for (let tau = t.lo || (lsp > 1 ? 0.3 : 0.7); tau <= (t.hi || 3.41); tau += 0.1) {
-    aimFor(mx, my, t.x, t.y, tau, wind, _av, lgk, lsp);
+    aimFor(mx, my, t.x, t.y, tau, wind, _av, lgk, lsp, LW.torp);
     if (A.flat && Math.atan2(_av[1], Math.abs(_av[0])) > A.flat) continue;
     if (aimOk(_av[0], _av[1], dir)) A.cand.push({ vx: _av[0], vy: _av[1], tau, t });
   }
