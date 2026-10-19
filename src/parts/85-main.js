@@ -206,6 +206,8 @@ function uiEvent(t, a, b, c, d, e) {
     case 'smoke': if (c === 1 && smokedSide(0)) once('sm1', '敵軍的煙幕罩住你的城了：下一輪你的瞄準線只剩一小截，照上一輪的落點（白色小點）調', 1); break;
     case 'intercept': if (c === 1 && d > 0) once('ic1', '敵軍的攔截兵把你的砲彈攔下來了：攔截彈只會炸掉飛到它旁邊的砲彈，從高一點、低一點的地方繞過去'); break;
     // 第三十二關
+    case 'swload': if (c === 1) once('sw1', '神威大砲轉向你了：敵軍在石台上的兵比你多。下一輪他開火時大砲跟著打你——開護罩，或把台上的敵兵打下去', 1); break;
+    case 'dburrow': once('dr1', '地龍從你城底下鑽出來了：裂紋（紅圈）出現的那一回合開護罩就擋得下。夯土兵會把坑填回去', 1); break;
     case 'floeedge': if (c === 0) once('fe1', '你的浮冰快被推過紅線了：這一輪先開護罩（擋下來的砲彈推不動城）' + (S.team[0].units.some((u) => u.alive && u.def.brace) ? '，冰錨兵每輪會把浮冰拉回來一段' : '，或先把敵軍的衝擊兵打倒'), 1); break;
     case 'floemove': if (c === 1 && d > 0 && S.team[1].units.some((u) => u.alive && u.def.brace)) once('fe2', '敵城有冰錨兵拉著：他站著，整塊浮冰都比較推不動，每輪還會被拉回來。先把冰錨兵打倒'); break;
     case 'floatin': if (c === 1) once('fi1', d ? '敵軍的浮囊把你的兵拔出城了：兵會慢慢沉下來，落在哪裡就從哪裡繼續打' : '敵軍的浮囊綁在你的城上，正把那一塊往上拔：浮囊兩秒多就破', 1); break;

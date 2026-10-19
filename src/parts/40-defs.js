@@ -169,9 +169,19 @@ const WL = [
   { id: 'burst', n: 2, gap: 0.22, dmg: 9, r: 2.4, J: 160, ud: 9, kind: K_BLAST, burst: { R: 4.6 } },
   { id: 'smoke', n: 1, gap: 0, dmg: 6, r: 2.0, J: 90, ud: 6, kind: K_BLAST, smoke: { R: 8.5, life: 1 }, ai: { dmg: 16, r: 3, ud: 8 } },
   // impact 衝擊彈（第三十四關，54-floe）：傷害小，推城的力道是一般砲彈的 push 倍
-  { id: 'impact', n: 1, gap: 0, dmg: 12, r: 3.2, J: 1200, ud: 12, kind: K_HEAVY, push: 1.8 }
+  { id: 'impact', n: 1, gap: 0, dmg: 12, r: 3.2, J: 1200, ud: 12, kind: K_HEAVY, push: 1.8 },
+  /* ---- 第六篇第三批（54-cannon） ----
+     shenwei 神威大砲的砲彈（不是兵射的：台頂上只有一邊的兵時，大砲替那一邊開火）
+     dart 飛兵的短弩（站在石台上射台上的敵兵）
+     pavise 盾牌彈：飛到最高點（或先撞到東西）就直直落下去，在底下立一面鐵盾牌 */
+  { id: 'shenwei', dmg: 62, r: 6.4, J: 1700, ud: 34, kind: K_HEAVY },
+  { id: 'dart', n: 1, gap: 0, dmg: 8, r: 0, J: 70, ud: 46, kind: K_PIERCE },
+  // ---- 第三十六關（54-dragon）：dfire 地龍的地火彈（一發三顆的熔岩塊）；dbite 鑽地突襲從底下咬一口（不是兵射的） ----
+  { id: 'dfire', n: 1, gap: 0, fan: 3, dmg: 13, r: 3.4, J: 280, ud: 14, kind: K_BLAST },
+  { id: 'dbite', dmg: 30, r: 5.2, J: 1500, ud: 30, kind: K_HEAVY },
+  { id: 'pavise', n: 1, gap: 0, dmg: 6, r: 1.4, J: 60, ud: 6, kind: K_BLAST, pavise: { w: 1.1, h: 2.7, hp: 260 }, ai: { dmg: 10, r: 1.6, ud: 6 } }
 ];
-const WPN = {}; WL.forEach((w, i) => { w.i = i; WPN[w.id] = w; if (w.chain || w.drill || w.stick || w.pierce || w.hook || w.warp || w.seed || w.boom || w.mole || w.stake || w.flare || w.grav || w.slab || w.pour || w.shove || w.swivel || w.decoy || w.anchor || w.net || w.ram || w.ladder || w.alter || w.mirage || w.starmark || w.soil || w.mine || w.buoy || w.smoke) w.special = 1; });          // special：打到東西時有自己的打法（51-arms 的 armsHit、54-craft 的 craftHit）
+const WPN = {}; WL.forEach((w, i) => { w.i = i; WPN[w.id] = w; if (w.chain || w.drill || w.stick || w.pierce || w.hook || w.warp || w.seed || w.boom || w.mole || w.stake || w.flare || w.grav || w.slab || w.pour || w.shove || w.swivel || w.decoy || w.anchor || w.net || w.ram || w.ladder || w.alter || w.mirage || w.starmark || w.soil || w.mine || w.buoy || w.smoke || w.pavise) w.special = 1; });          // special：打到東西時有自己的打法（51-arms 的 armsHit、54-craft 的 craftHit）
 
 /* 兵種。w 用哪種砲彈；flak 防空（每一輪射下幾發飛過來的砲彈）；bal 放轟炸氣球 */
 const UNIT = {
@@ -226,6 +236,7 @@ const UNIT = {
   alter: { name: '變材術士', w: 'alter', hp: 90, craft: 1, blurb: '變材彈落點附近的石頭、鐵通通變成木頭：火一點就著、一撞就碎（第二十九關的敵軍）' },
   mirage: { name: '鏡影兵', w: 'mirage', hp: 100, craft: 1, blurb: '鏡影彈飛到最高點就停在半空變成一面鏡子：對方的砲彈打到它就彈回去。看準敵軍預告的紅線，把鏡子擺在路上' },
   star: { name: '星盤師', w: 'star', hp: 90, craft: 1, blurb: '星盤彈落在哪裡，就在那裡標一個星位：這一回合結束時，一顆流星從天上直直砸下來（護罩擋不住）' },
+  dragon: { name: '地龍', w: 'dfire', hp: 560, big: 1, boss: 1, blurb: '盤在黃土底下的地龍：先預告招式，從你城底下鑽出來咬（鑽地突襲）、讓大地翻身（地動山搖）、從底下整條吞掉你的城（吞城）。開護罩擋得下' },
   lord: { name: '乾坤魔君', w: 'scale', hp: 520, big: 1, boss: 1, blurb: '最後的魔王：預告自己的砲擊，還會天秤審判（兩邊的城防拉成一樣）、乾坤倒轉（天地倒轉，沒罩住的城被拋起來再摔下去）' },
   digger: { name: '崩土兵', w: 'quake', hp: 100, craft: 1, blurb: '崩土彈落在地上先鑽進土裡才炸開，挖出一個大坑：挖空敵城腳下的土，城基跟著掉下去，整座城歪掉（打在磚上只是小小一炸）' },
   rammer: { name: '夯土兵', w: null, hp: 115, craft: 1, tamp: 7, blurb: '不開火：你每一輪開火時，他把自己城腳下被挖掉的土夯回去（城腳底下的坑一次填回一大塊），城就不會一直往坑裡陷；城下沒有坑，就在城前堆一道土堤擋平射' },
@@ -235,11 +246,13 @@ const UNIT = {
   interceptor: { name: '攔截兵', w: 'burst', hp: 100, craft: 1, blurb: '一輪兩發攔截彈：兩邊同時開火的時候，飛過敵方砲彈旁邊就炸開，把附近的敵方砲彈一起炸掉（沒碰到就在落點小小一炸）' },
   smoker: { name: '煙幕兵', w: 'smoke', hp: 95, craft: 1, blurb: '煙幕彈落地冒出一大團煙：被罩住的那一邊下一輪看不清楚（瞄準線只剩一小截、手抖加倍）' },
   pusher: { name: '衝擊兵', w: 'impact', hp: 105, craft: 1, blurb: '衝擊彈傷害不大，可是一炸就把整座敵城連浮冰往後推一大段：把敵城推出冰面，整座翻進冰湖' },
+  flyer: { name: '飛兵', w: null, hp: 95, craft: 1, fly: 1, blurb: '不拿砲：你每一輪開火時，他從城頂一躍飛上中間的石台；已經在台上，就用短弩射台上的敵兵。台頂上你的兵比敵軍多，神威大砲就替你開火' },
+  shieldman: { name: '盾衛', w: 'pavise', hp: 115, craft: 1, blurb: '盾牌彈飛到最高點就直直落下去，在底下立一面鐵盾牌（石台、城頂、地上都立得住）：擋砲彈，護著台上的飛兵' },
   anchorman: { name: '冰錨兵', w: null, hp: 115, craft: 1, brace: 0.8, blurb: '不開火：你每一輪開火時，他打下一根冰錨，把自己的浮冰往前拉回來一段，這一回合也比較推不動' },
   drum: { name: '震地鼓手', w: 'stake', hp: 105, craft: 1, blurb: '先把鼓樁打進敵城或城前的地上；之後你每一輪開火，他擂一次鼓，每根鼓樁震一圈：底層的磚、兵都受傷，流沙上的城陷得更快' }
 };
 // 演武場選兵用的順序：第一到三篇的十八種（魔王不算），再接第四篇的新兵
-const UNIT_LIST = ['rocket', 'bolt', 'bomb', 'fire', 'ice', 'zap', 'flak', 'bal', 'stone', 'chain', 'drill', 'cluster', 'sapper', 'magnet', 'wind', 'acid', 'sniper', 'eng', 'hook', 'weight', 'warp', 'mirror', 'vine', 'axe', 'mole', 'drum', 'flare', 'glider', 'antigrav', 'time', 'press', 'rivet', 'jar', 'oilpot', 'alch', 'shove', 'swivel', 'decoy', 'boost', 'anchor', 'net', 'ram', 'ladder', 'alter', 'mirage', 'star', 'digger', 'rammer', 'torper', 'miner', 'floater', 'interceptor', 'smoker', 'pusher', 'anchorman'];
+const UNIT_LIST = ['rocket', 'bolt', 'bomb', 'fire', 'ice', 'zap', 'flak', 'bal', 'stone', 'chain', 'drill', 'cluster', 'sapper', 'magnet', 'wind', 'acid', 'sniper', 'eng', 'hook', 'weight', 'warp', 'mirror', 'vine', 'axe', 'mole', 'drum', 'flare', 'glider', 'antigrav', 'time', 'press', 'rivet', 'jar', 'oilpot', 'alch', 'shove', 'swivel', 'decoy', 'boost', 'anchor', 'net', 'ram', 'ladder', 'alter', 'mirage', 'star', 'digger', 'rammer', 'torper', 'miner', 'floater', 'interceptor', 'smoker', 'pusher', 'anchorman', 'flyer', 'shieldman'];
 const UNIT_OLD = 18;          // 前三篇的兵有幾種（演武場的軍牌上，後面的標「新」）
 Object.keys(UNIT).forEach((k) => { UNIT[k].id = k; });
 
@@ -801,6 +814,28 @@ const CASTLES = {
     '  ^^^^^^^  ',
     '  S1...2S  ',
     '  _______  ',
+    'S3SS...SS4S',
+    '===S...S===',
+    'S.SS...SS.S',
+    'S5SS...SS6S',
+    '###########'] },
+  /* 第三十六關：地龍。黃土裡挖出來的龍穴：頂上一座挑高的大殿（地龍的頭探在裡面，1 號），兩側的土樓（2、3 號），底下兩側的窯洞（4、5 號） */
+  DRAGONLAIR: { skin: 'lair', gf: 2, nofound: 1, wch: { '=': 0.6 }, map: [
+    '   ^^^^^   ',
+    '   |...|   ',
+    '   |...|   ',
+    '   |.1.|   ',
+    ' ^ _____ ^ ',
+    '^^^S...S^^^',
+    '|2|S...S|3|',
+    '===_____===',
+    'S4SJ...JS5S',
+    '###########'] },
+  /* 第三十五關：神威大砲。青石砌的砲營：頂樓一間（1、2 號，飛兵從這裡一躍飛出去），兩側的砲樓（3、4 號），底下兩側的營房（5、6 號），中間一間挑高的大廳 */
+  SHENWEI: { skin: 'bronze', gf: 1, nofound: 1, wch: { '=': 0.6 }, map: [
+    '   ^^^^^   ',
+    '   S1.2S   ',
+    '^^^_____^^^',
     'S3SS...SS4S',
     '===S...S===',
     'S.SS...SS.S',

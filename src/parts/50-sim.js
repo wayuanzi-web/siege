@@ -376,7 +376,7 @@ function unitsStep(dt) {
     if (!u.alive) { if (u.dieT < 3) u.dieT += dt; continue; }
     const p = u.body.getPosition(), v = u.body.getLinearVelocity();
     // 開場護符：挨對方第一輪的兵被炸到、被飛起來的屋瓦撞到，只會踉蹌一下，不會被轟出城
-    if (r1v(u.side) && (Math.abs(v.x) > 1.5 || v.y > 7)) u.body.setLinearVelocity({ x: clamp(v.x, -6, 6) * (1 - Math.min(1, dt * 4)), y: Math.min(v.y, 7) });
+    if (r1v(u.side) && (Math.abs(v.x) > 1.5 || v.y > 7) && !(u.def.fly && flying(u))) u.body.setLinearVelocity({ x: clamp(v.x, -6, 6) * (1 - Math.min(1, dt * 4)), y: Math.min(v.y, 7) });
     u.x = p.x; u.y = p.y - u.bh / 2; u.vx = v.x; u.vy = v.y;
     u.air = u.body.isAwake() && (Math.abs(v.y) > 5 || Math.abs(v.x) > 7);
     // 被炸飛或腳下空了：叫一聲（落地後才會再叫）
@@ -434,7 +434,7 @@ function unitsStep(dt) {
     const st = u.st, ux = u.fr ? frLocal(u.fr, u.x, u.y).x : st.plat ? platLocal(st, u.x, u.y).x : u.x;
     // 機關巨獸那一邊（第十八關）：砲台上的兵離開砲台才算摔出去；巨獸放出來的小機械兵、摔到地上的兵本來就在地上走
     const outNow = st.beast ? !!u.fr && Math.abs(ux - u.fr.x0) > BEAST.turret.hw + OUT_M && !u.air : (ux < st.x0 - OUT_M || ux > st.x1 + OUT_M) && !u.air;
-    if (outNow && (u.def.big || (r1Unit(u) && u.outOk !== S.vol))) { u.outT += dt; if (u.outT > 0.6) { if (u.def.big) bossReturn(u); else unitHome(u); } } else u.outT = 0;
+    if (outNow && (u.def.big || (r1Unit(u) && u.outOk !== S.vol && !u.def.fly))) { u.outT += dt; if (u.outT > 0.6) { if (u.def.big) bossReturn(u); else unitHome(u); } } else u.outT = 0;
     if (outNow && !u.out) { u.out = 1; ev('landout', u.x, u.y, u.side, u.slot); } else if (!outNow && !u.air) u.out = 0;
   }
   /* 兵跟兵不碰撞，所以掉到同一個地方會疊在一起：往兩邊慢慢推開（魔王不動，推小兵）。只在砲擊進行中推。
@@ -514,6 +514,7 @@ function shotsStep(dt) {
     else { vy -= GRAV * dt * (W.gk || 1) * S.gk; vx += (S.gust ? windAt(SH.age[i]) : wind) * dt; }
     if (W.glide) { const g = gliderSteer(side, x, y, vx, vy, dt); vx = g.vx; vy = g.vy; }          // 滑翔翼：過了最高點轉向最亮的地方          // gk：狙擊彈幾乎不往下掉；陣風（第十四關）：飛到一半風向反過來
     // 鏡影彈（第三十關）：過了最高點、也飛出自己的城了，停在那裡變成一面鏡子
+    if (W.pavise && vy <= 0 && SH.age[i] > 0.25 && !(SH.flag[i] & F_IN)) { paviseDrop(side, x, y, W); killShot(i); i--; continue; }          // 第三十五關：盾牌彈到了最高點，直直落下去立一面鐵盾牌
     if (W.mirage && vy <= 0 && SH.age[i] > 0.25 && !(SH.flag[i] & F_IN)) { mirageSpawn(side, x, y, W, SH.mass[i]); killShot(i); i--; continue; }
     // 子母彈：過了最高點、也飛出自己的城了，分成小炸彈
     if (W.split && vy <= 0 && !clusterOverOwn(side, x)) { clusterSplit(i, x, y, vx, vy); killShot(i); i--; continue; }
@@ -1060,11 +1061,13 @@ function simFire(side) {
     else if (u.def.mir) q.push({ t: t0 + 0.1, u, w: null, act: 'mirror' });          // 鏡盾兵：舉銅鏡
     else if (u.def.tamp) q.push({ t: t0 + 0.15, u, w: null, act: 'tamp' });          // 夯土兵（第三十一關）：把城腳下的土夯回去
     else if (u.def.brace) q.push({ t: t0 + 0.15, u, w: null, act: 'brace' });          // 冰錨兵（第三十四關）：把浮冰拉回來
+    else if (u.def.fly) q.push({ t: t0 + 0.1 + u.slot * 0.12, u, w: null, act: 'fly' });          // 飛兵（第三十五關）：飛上石台、在台上射台上的敵兵
   }
   if (S.gears && !T.mute) for (const o of S.gears) if (o.side === side) q.push({ t: t0 + 0.3, gear: o });          // 第二十七關：齒輪砲台跟著開火
   if (S.boss && side === 1 && !T.mute) bossVolley(q, t0);
   if (S.beast && side === 1 && !T.mute) beastVolley(q, t0);
   if (S.aerie && S.aerie.charge && side === 1 && !T.mute) { const cu = aerieCaptain(); if (cu && !cu.held) q.push({ t: t0 + 0.6, u: cu, w: null, act: 'cannon' }); }          // 天空要塞的主砲
+  if (S.cannon && !T.mute) cannonVolley(side, q, t0);          // 第三十五關：神威大砲裝填好了、台頂上還是只有自己的兵，跟著開一砲
   // 上一輪停在半路的氣球、光球，這一輪飛過去
   for (const o of S.objs) {
     if (o.side !== side || o.st !== 'hover') continue;
@@ -1148,6 +1151,7 @@ function endTurn() {
   if (S.boss && S.turn === 0) { const bu = bossUnit(); if (bu && bu.alive && S.boss.hp0 - bu.hp > bu.hpMax * 0.07) bossSay(bossLines().hit[ri(bossLines().hit.length)]); }
   endCheck(true); if (S.state !== 'play' || S.phase === 'cards' || S.phase === 'advance') return;          // 第二十九關：攻下一座城了，先挑卡、推進
   if (S.lv.simul) { roundEnd(); return; }          // 第三十三關：兩邊已經同時打過了
+  if (S.cannon) cannonTurnEnd();          // 第三十五關：換人的這一刻，台頂上只有這一邊的兵就裝填
   if (S.turn === 0) startTurn(1); else roundEnd();
 }
 /* 搖搖欲墜：城防條快見底（剩不到 CRUMBLE_BAR）、或拖太久（到了 sudden 回合）的城，每回合結束自己再塌一點（隨便幾塊磚裂開）。魔王城不會，第一回合也不會。
@@ -1313,7 +1317,7 @@ function bossPhase(bu) {
    隕石雨（落點先標出來，回合結束砸下來：護罩擋得住）、
    放完暗黑連射、隕石雨（關卡的 boss.rest）他會累：下一回合是「破綻」，不放招、打他傷害加倍、
    召喚魔兵（把倒下的手下叫回來：城腳的魔晶都碎了就叫不動） */
-const BOSS_MOVES = { barrage: '暗黑連射', orb: '毀滅光球', meteor: '隕石雨', summon: '召喚魔兵', judge: '天秤審判', flip: '乾坤倒轉' };          // judge、flip：第三十關的乾坤魔君（54-lord）
+const BOSS_MOVES = { barrage: '暗黑連射', orb: '毀滅光球', meteor: '隕石雨', summon: '召喚魔兵', judge: '天秤審判', flip: '乾坤倒轉', burrow: '鑽地突襲', quake: '地動山搖', swallow: '吞城' };          // burrow、quake、swallow：第三十六關的地龍（54-dragon）          // judge、flip：第三十關的乾坤魔君（54-lord）
 const BOSS_LINES = {
   intro: '哼，又來一群送死的。', castle: '我的城……！你們全都要付出代價！', p2: '結界！黑洞！把他們的砲彈全給我吞了！', p3: '可惡……我要讓這裡化為灰燼！', tired: '呼……呼……', core: '我的魔晶！', lamp: '啊！我的吊燈——',
   hit: ['嘖，有點本事。', '這點傷算什麼！', '可惡的小鬼！'], kill: ['哈哈哈！下一個！', '不堪一擊！'], die: '不……不可能……',
@@ -1346,6 +1350,7 @@ function bossRound() {
   if (B.next) {
     ev('bossnext', bu.x, bu.y + 8, B.next); if (!B.tired) bossSay(bossLines().next[B.next]);
     if (B.next === 'meteor') rockMarks(S.lv.boss.meteors || 3, true, 0);
+    if (S.dragon) dragonMark(B.next);          // 第三十六關：鑽地、吞城先在你城上標出來
     if ((S.lv.boss.rest || ['meteor']).indexOf(B.next) >= 0) B.tiredR = S.round + 1;          // 放完大招（rest 裡的招）會累：下一回合是破綻
   }
 }
@@ -1356,6 +1361,7 @@ function bossVolley(q, t0) {
   else if (B.next === 'judge') q.push({ t: t0 + 0.6, u: bu, w: null, act: 'judge' });          // 第三十關：天秤審判、乾坤倒轉
   else if (B.next === 'flip') q.push({ t: t0 + 0.9, u: bu, w: null, act: 'flip' });
   else if (B.next === 'summon') q.push({ t: t0 + 0.3, u: bu, w: null, act: 'summon' });
+  else if (DRAGON_MOVES[B.next]) q.push({ t: t0 + 0.8, u: bu, w: null, act: 'dragon' });          // 第三十六關：鑽地、地動、吞城
 }
 function spawnOrb(u) {
   const hp = (S.lv.boss.orbHp || 60) * S.team[1].hpMul;
@@ -1451,6 +1457,8 @@ function simInit(idx, up, seed, diff, opts) {
   siegeSetup();          // 第二十九關：三座城（54-siege）
   deepSetup();          // 第三十二關：水裡（54-deep）
   floeSetup();          // 第三十四關：城蓋在浮冰上（54-floe）
+  cannonSetup();          // 第三十五關：中間石台上的神威大砲（54-cannon）
+  dragonSetup();          // 第三十六關：地龍（54-dragon）
   fluxSetup();          // 第二十六關：液體的格子（54-flux）
 }
 
@@ -1467,13 +1475,15 @@ function simStep(dt) {
       case 'volley': {
         const q = S.vq, T = S.team[S.turn];
         while (S.vqi < q.length && q[S.vqi].t <= S.phaseT) {
-          const e = q[S.vqi++]; if (e.beast) { beastAct(e.beast); continue; } if (e.gear) { gearFire(e.gear); continue; } if (!e.u.alive) continue;
+          const e = q[S.vqi++]; if (e.beast) { beastAct(e.beast); continue; } if (e.gear) { gearFire(e.gear); continue; } if (e.sw !== undefined) { cannonFire(e.sw); continue; } if (!e.u.alive) continue;
           if (e.w) unitFire(e.u, e.u.side !== S.turn ? S.team[e.u.side] : T, e.w, e.ax, e.ay);          // 第三十三關：兩邊的齊射在同一條隊伍裡
           else if (e.act === 'bal') { let has = false; for (const o of S.objs) if (o.t === 'balloon' && o.side === e.u.side) has = true; if (!has && !e.u.held && !(e.u.balR >= S.round - 1)) { spawnBalloon(e.u); e.u.recoil = 1; e.u.balR = S.round; } }          // 隔一回合才放下一顆（不會每一輪都逼對面拿全部的砲去打氣球）
           else if (e.act === 'orb') spawnOrb(e.u);
           else if (e.act === 'fix') engFix(e.u);
           else if (e.act === 'tamp') soilTamp(e.u);
           else if (e.act === 'brace') floeBrace(e.u);
+          else if (e.act === 'fly') flyerAct(e.u);
+          else if (e.act === 'dragon') dragonAct(e.u);
           else if (e.act === 'mirror') mirrorRaise(e.u);
           else if (e.act === 'cannon') aerieFire(e.u);
           else if (e.act === 'judge') lordJudge(e.u);
@@ -1484,7 +1494,7 @@ function simStep(dt) {
         break;
       }
       case 'resolve': case 'hazard': {
-        const busy = SH.n > 0 || S.pend.length > 0 || flyersBusy() || envBusy() || craftBusy() || (S.floes && floesBusy()) || ((S.nburn > 0 || ropesBurning() || (S.rotors.length > 0 && rotorBurning())) && S.phaseT < 6);          // 酸液不等它蝕完（下一輪砲擊接著蝕）          // 點著的引信不等它燒完：每一輪（雙方的砲擊、落石）都往下燒一段
+        const busy = SH.n > 0 || S.pend.length > 0 || flyersBusy() || envBusy() || craftBusy() || (S.floes && floesBusy()) || (S.quake ? true : false) || ((S.nburn > 0 || ropesBurning() || (S.rotors.length > 0 && rotorBurning())) && S.phaseT < 6);          // 酸液不等它蝕完（下一輪砲擊接著蝕）          // 點著的引信不等它燒完：每一輪（雙方的砲擊、落石）都往下燒一段
         if (!busy && worldQuiet()) { if (headClear()) S.quietT = 0; else S.quietT += dt; } else S.quietT = 0;
         // 最多等 9 秒；還在一塊接一塊垮的時候多等一下（等最後一塊垮完再過 1.5 秒），最久 14 秒
         if (S.quietT >= 0.5 || S.phaseT > (S.time - S.chainT < 1.5 ? 14 : 9)) { if (S.phase === 'hazard') { endCheck(true); if (S.state === 'play' && S.phase === 'hazard') roundStart(); } else endTurn(); }
@@ -1505,6 +1515,8 @@ function simStep(dt) {
   shotsStep(dt);
   objsStep(dt);
   if (S.floes) floesStep(dt);          // 第三十四關：浮冰滑動
+  if (S.cannon) cannonStep(dt);          // 第三十五關：大砲的砲口慢慢轉
+  if (S.dragon) dragonStep(dt);
   ampStep(dt);
   envStep(dt);
   craftStep(dt);

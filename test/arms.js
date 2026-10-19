@@ -9,7 +9,9 @@ const crews = [NEW.slice(0, 6), NEW.slice(3, 9), ['sniper', 'sniper', 'acid', 'a
   ['press', 'rivet', 'jar', 'oilpot', 'alch', 'press'], ['alch', 'jar', 'zap', 'oilpot', 'fire', 'ice'],          // 第五篇
   ['shove', 'swivel', 'decoy', 'boost', 'anchor', 'net'], ['net', 'anchor', 'shove', 'bomb', 'swivel', 'boost'],          // 第五篇第二批
   ['ram', 'ladder', 'alter', 'mirage', 'star', 'ram'], ['star', 'mirage', 'ladder', 'bomb', 'alter', 'fire'],          // 第五篇第三批
-  ['digger', 'rammer', 'torper', 'miner', 'floater', 'digger'], ['floater', 'miner', 'torper', 'bomb', 'rammer', 'digger']];          // 第六篇第一批
+  ['digger', 'rammer', 'torper', 'miner', 'floater', 'digger'], ['floater', 'miner', 'torper', 'bomb', 'rammer', 'digger'],          // 第六篇第一批
+  ['interceptor', 'smoker', 'pusher', 'anchorman', 'interceptor', 'pusher'], ['anchorman', 'pusher', 'smoker', 'bomb', 'interceptor', 'rocket'],          // 第六篇第二批
+  ['flyer', 'shieldman', 'flyer', 'bomb', 'shieldman', 'rocket'], ['shieldman', 'flyer', 'bomb', 'flyer', 'ice', 'shieldman']];          // 第六篇第三批
 let bad = 0;
 for (let k = 0; k < crews.length; k++) for (let sd = 0; sd < N; sd++) {
   const me = crews[k], foe = crews[(k + 1) % crews.length], lv = G.practiceLevel(map, me, foe, 1);
@@ -19,7 +21,7 @@ for (let k = 0; k < crews.length; k++) for (let sd = 0; sd < N; sd++) {
     S.on = (t) => { ev[t] = (ev[t] || 0) + 1; };
     while (S.state === 'play' && S.round < 30) simStep(1 / 60);
   } catch (e) { bad++; console.log('ERR', k, sd, e.stack.split('\n').slice(0, 4).join(' | ')); continue; }
-  const keys = ['split', 'stuck', 'chargego', 'defuse', 'drill', 'chainhit', 'tangle', 'magpulse', 'twister', 'fix', 'wall', 'crit', 'elem', 'douse', 'hookin', 'hookyank', 'warpopen', 'warpin', 'mirrorhit', 'weightpress', 'sawtilt', 'vinecut', 'vinegrow', 'strangle', 'axechop', 'moleboom', 'drumquake', 'sandsink', 'flarein', 'gravslam', 'echoarm', 'torchout', 'pressin', 'rivet', 'lqpour', 'tankburst', 'lqshock', 'oilfire', 'lqstone', 'shoved', 'swivel', 'dummy', 'boostgo', 'anchorin', 'netcatch', 'ramhit', 'ladderin', 'ladderraid', 'alter', 'mirageup', 'mirrorhit', 'starmark', 'starfall', 'soilblast', 'soildig', 'tamp', 'minein', 'mineboom', 'floatin'].map((q) => q + ':' + (ev[q] || 0)).join(' ');
+  const keys = ['split', 'stuck', 'chargego', 'defuse', 'drill', 'chainhit', 'tangle', 'magpulse', 'twister', 'fix', 'wall', 'crit', 'elem', 'douse', 'hookin', 'hookyank', 'warpopen', 'warpin', 'mirrorhit', 'weightpress', 'sawtilt', 'vinecut', 'vinegrow', 'strangle', 'axechop', 'moleboom', 'drumquake', 'sandsink', 'flarein', 'gravslam', 'echoarm', 'torchout', 'pressin', 'rivet', 'lqpour', 'tankburst', 'lqshock', 'oilfire', 'lqstone', 'shoved', 'swivel', 'dummy', 'boostgo', 'anchorin', 'netcatch', 'ramhit', 'ladderin', 'ladderraid', 'alter', 'mirageup', 'mirrorhit', 'starmark', 'starfall', 'soilblast', 'soildig', 'tamp', 'minein', 'mineboom', 'floatin', 'clash', 'intercept', 'smoke', 'floemove', 'icebrace', 'flyup', 'flyshot', 'pavisein', 'swload', 'swfire'].map((q) => q + ':' + (ev[q] || 0)).join(' ');
   console.log(`crew${k} #${sd} ${S.state} R${S.round} bars ${structBar(0).toFixed(2)}/${structBar(1).toFixed(2)} alive ${S.team[0].alive}/${S.team[1].alive} ${((Date.now() - t0) / 1000).toFixed(1)}s  ${keys}`);
 }
 console.log(bad ? bad + ' 場出錯' : '都沒出錯');

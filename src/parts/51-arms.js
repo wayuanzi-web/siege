@@ -219,7 +219,8 @@ function armsHit(i, w, hit, o, hx, hy, vx, vy) {
   if (w.mirage || w.starmark) return lordHit(i, w, hit, o, hx, hy, vx, vy);
   if (w.soil) return soilHit(i, w, hit, o, hx, hy, vx, vy);          // 第三十一關：崩土彈（54-soil）
   if (w.mine || w.buoy) return deepHit(i, w, hit, o, hx, hy, vx, vy);          // 第三十二關：水雷、浮囊（54-deep）
-  if (w.smoke) return simulHit(i, w, hit, o, hx, hy, vx, vy);          // 第三十三關：煙幕（54-simul）          // 第三十關（54-lord）          // 第五篇：水甕、油壺（54-flux）          // 第四篇第三批（54-dusk）          // 第四篇第二批（54-wild）          // 第四篇：鉤爪、門珠（54-craft）
+  if (w.smoke) return simulHit(i, w, hit, o, hx, hy, vx, vy);          // 第三十三關：煙幕（54-simul）
+  if (w.pavise) { physExplode(hx, hy, w, SH.side[i], SH.mass[i], SH.flag[i], o, vx, vy); paviseDrop(SH.side[i], hx, hy + 1.2, w); return 1; }          // 第三十五關：盾牌彈還沒到最高點就撞到東西：就在那裡立盾牌
   const side = SH.side[i], mass = SH.mass[i], T = side < 2 ? S.team[side] : null, mul = (T ? T.dmg : 1) * S.rage * mass, sp = Math.hypot(vx, vy) || 1;
   if (w.stick) {
     if (hit === 3 && o && o.alive) { physExplode(hx, hy, w, side, mass * 0.5, SH.flag[i], o, vx, vy); return 1; }          // 黏到人身上：當場炸開（威力一半）

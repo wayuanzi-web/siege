@@ -470,6 +470,19 @@ function fxOn(t, a, b, c, d, e, f) {
     case 'smoke': for (let k = 0; k < (FX.low ? 6 : 14); k++) part(P_SMOKE, a + rndS() * 5, b + rndS() * 3, rndS() * 4, 1 + Math.random() * 2, 1.6 + Math.random(), 2.6 + Math.random() * 2, C_WHITE); sfx('whoosh'); break;
     case 'smokeoff': for (let k = 0; k < 6; k++) part(P_SMOKE, a + rndS() * 6, b + rndS() * 3, rndS() * 3, 2, 1.2, 2.4, C_WHITE); break;
     case 'simulfire': shake(0.3); break;
+    // ---- 第六篇第三批：地龍（54-dragon） ----
+    case 'dburrow': shake(1.3); sfx('roar'); sfx('crumble'); for (let k = 0; k < (FX.low ? 14 : 30); k++) part(P_DEBRIS, a + rndS() * 4, b + Math.random(), rndS() * 16, 8 + Math.random() * 18, 1 + Math.random() * 0.6, 0.4 + Math.random() * 0.5, k & 1 ? C_TAN : C_SAND); burst(P_DUST, a, b + 1, 14, 10, 1.2, 3, C_SAND, 3); if (S.state === 'play') pop(a, b + 7, '地龍從底下鑽出來了！', '#ff8a6a', 2.8, 1.4); break;
+    case 'dswallow': shake(1.6); slowmo(0.4, 1.0, true); sfx('roar'); sfx('collapse'); burst(P_DUST, a, b, 20, 12, 1.4, 3.4, C_SAND, 4); if (S.state === 'play') pop(a, b + 10, '地龍整條吞下去了！', '#ff7a6a', 3.0, 1.6); break;
+    case 'dquake': shake(2.0); sfx('rumble'); sfx('crumble'); if (S.state === 'play') pop(a, b + 14, '地動山搖！', '#ffb070', 3.2, 1.4); break;
+    case 'dragonblock': sfx('shieldhit'); burst(P_DUST, a, b, 10, 8, 0.9, 2, C_SAND, 2); if (S.state === 'play') pop(a, b + 6, '護罩擋下來了：地龍縮回土裡', '#bfe0ff', 2.6, 1.3); break;
+    // ---- 第六篇第三批：神威大砲（54-cannon） ----
+    case 'swload': sfx('ratchet'); ring(a, b, 0.6, 5, 0.4, c === 0 ? '#bfe0ff' : '#ffb0a0', 0.6); if (S.state === 'play') pop(a, b + 6, c === 0 ? '神威大砲轉向敵城：下一輪跟著你開火' : '神威大砲轉向你了！', c === 0 ? '#bfe0ff' : '#ff8a7a', 2.6, 1.6); break;
+    case 'swoff': sfx('click'); if (S.state === 'play' && thr('swoff', 800)) pop(a, b + 5, c === 0 ? '石台被搶回去了：大砲不替你開火' : '石台搶回來了：大砲不替敵軍開火', c === 0 ? '#ffb0a0' : '#bfe0ff', 2.3, 1.2); break;
+    case 'swfire': shake(1.1); flash(0.12, '#fff0c8'); sfx('cannon'); sfx('boom'); burst(P_SMOKE, a, b, 16, 10, 1.4, 2.6, C_GRAY, 3); burst(P_SPARK, a, b, 18, 26, 0.5, 0.6, C_GOLD); lightAdd(a, b, 10, C_GOLD, 0.8, 0.3); if (S.state === 'play') pop(a, b + 4, '神威大砲！', c === 0 ? '#ffe14a' : '#ff8a7a', 3.2, 1.2); break;
+    case 'flyup': burst(P_DUST, a, b - 0.5, 8, 8, 0.6, 1.4, C_WHITE, 2); ring(a, b, 0.4, 3, 0.3, c === 0 ? '#bfe0ff' : '#ffb0a0', 0.5); if (thr('flyup', 250)) sfx('whoosh'); break;
+    case 'flyshot': if (thr('flyshot', 120)) sfx('bolt'); break;
+    case 'pavisein': burst(P_SPARK, a, b, 8, 14, 0.4, 0.45, C_WHITEHOT); burst(P_DUST, a, b - 2.6, 6, 6, 0.6, 1.4, C_SAND, 2); sfx('clang'); if (S.state === 'play' && thr('pv' + c, 800)) pop(a, b + 2, c === 0 ? '鐵盾牌立起來了' : '敵軍立了一面鐵盾牌', c === 0 ? '#bfe0ff' : '#ffb0a0', 2.1, 0.9); break;
+    case 'pavisemiss': burst(P_SPARK, a, b, 5, 10, 0.3, 0.4, C_WHITE); break;
     // ---- 第六篇第二批：冰湖推城（54-floe） ----
     case 'floeslide': burst(P_SHARD, a, b - 1.2, 6, 8, 0.5, 0.35, C_ICE, 3); burst(P_DUST, a, b - 1.2, 4, 4, 0.7, 1.2, C_WHITE, 1); if (thr('fslide', 400)) sfx('creak'); break;
     case 'floemove': if (S.state === 'play' && thr('fmove' + c, 600)) pop(a, b + 2.4, d > 0 ? (c === 0 ? '我方被推退 ' : '敵城被推退 ') + d.toFixed(1) + ' 公尺' : (c === 0 ? '冰錨拉回 ' : '敵軍拉回 ') + (-d).toFixed(1) + ' 公尺', d > 0 ? (c === 0 ? '#ff9a8a' : '#ffe14a') : '#bfe8ff', 2.3, 1.1); break;

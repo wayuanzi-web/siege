@@ -391,6 +391,7 @@ function physStep(dt) {
   if (S.plats.length) platForces();
   if (S.astro || S.nanchor) astroForces();          // 第二十八關：衛星、引力錨吸東西
   if (S.flip) flipForces(dt);          // 第三十關：乾坤倒轉
+  if (S.quake) quakeForces(dt);          // 第三十六關：地動山搖
   if (S.soil && S.soil.dirty) soilRebuild();          // 第三十一關：地面被挖過，換成現在的樣子
   if (S.deep || (S.objs.length && deepFloats())) deepForces();          // 第三十二關：浮力、水的阻力、浮囊
   PH.inStep = true;

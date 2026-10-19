@@ -9,7 +9,7 @@ const BOSS_LINES_LORD = {
   hit: ['有點意思。', '區區凡砲。', '再來啊！'], kill: ['一個也逃不掉。', '輕如鴻毛。'], die: '乾坤……竟然……',
   next: { barrage: '看好了，這一輪我打兩次。', judge: '天秤舉起：這一輪，兩邊的城一樣高！', flip: '這一輪，天地翻過來！' }
 };
-function bossLines() { return S.lv.boss && S.lv.boss.lines === 'lord' ? BOSS_LINES_LORD : BOSS_LINES; }
+function bossLines() { const L = S.lv.boss && S.lv.boss.lines; return L === 'lord' ? BOSS_LINES_LORD : L === 'dragon' ? BOSS_LINES_DRAGON : BOSS_LINES; }          // dragon：第三十六關（54-dragon）
 const FLIP_G = 0.33, FLIP_T = 0.46;          // 乾坤倒轉：往上的加速度是重力的幾倍、倒多久
 
 // 天秤審判：兩邊的城防（城樓完整度）拉到平均

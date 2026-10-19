@@ -1521,6 +1521,7 @@ function renderFrame(dt, rdt) {
   drawWildBack(c, t);          // 第二十一關：古樹的樹冠（在樹幹後面）
   drawRocks(c);
   if (S.floes) drawFloes(c, t);          // 第三十四關：浮冰、冰錨、翻落線（71-floe-draw）
+  if (S.cannon) drawCannon(c, t);          // 第三十五關：石台上的神威大砲（71-cannon-draw）
   if (S.plats.length) drawPlats(c, t);
   drawCraftBack(c, t);          // 第四篇：天秤的巨樑、古門的石框
   drawObjs(c, t);
@@ -1561,7 +1562,9 @@ function renderFrame(dt, rdt) {
   drawStars(c, t);          // 第三十關：星盤師的星位
   drawShotFx(c);
   drawSmokes(c, t);
-  if (S.floes) drawFloeWater(c, t);          // 第三十四關：翻進冰湖的城泡在水裡          // 第三十三關：煙幕（蓋在城、兵、砲彈上面）
+  if (S.floes) drawFloeWater(c, t);          // 第三十四關：翻進冰湖的城泡在水裡
+  if (S.cannon) drawPavises(c, t);          // 第三十五關：盾衛立的鐵盾牌
+  if (S.dragon) drawDragon(c, t);          // 第三十六關：地龍的預告、從地底冒出來（71-dragon-draw）          // 第三十三關：煙幕（蓋在城、兵、砲彈上面）
   drawCaveDark(c, t);          // 第十七關：礦坑裡暗下來
   drawNight(c, t);          // 第二十三關：黑夜（爆炸、火花畫在黑夜上面：一炸就看得到）
   fxDraw(c);

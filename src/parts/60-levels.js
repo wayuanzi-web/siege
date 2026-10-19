@@ -650,6 +650,39 @@ const LEVELS = [
     foe: { crew: ['pusher', 'anchorman', 'bomb', 'anchorman', 'rocket', 'pusher'], hp: 1.0, dmg: 1.55, open: 0.55, ai: { err: 2.8, think: 1.1, gate: 0, hate: 0, skill: 0.6, sap: 0.6, warm: 1.6 } },
     wind: { max: 3, at: 2 },
     sudden: 12
+  },
+  // ===== 第三十五關：神威大砲（54-cannon） =====
+  {
+    name: '神威大砲', sayTop: 1, tag: '石台・神威大砲・飛兵・盾衛', theme: 34, castle: 'SHENWEI', blockHp: 2.0, rules: { ff: 1, crit: 1, elem: 1 },
+    tip: '戰場中間的石台上架著一門神威大砲。一邊打完的時候，台頂上這一邊的兵比對方多，大砲就轉過去裝填；輪到這一邊下一次開火時台上還是他們人多，神威大砲就跟著開一砲，打對面的城（護罩擋得下）。飛兵每一輪開火時從城頂飛上石台，在台上就射台上的敵兵；盾衛的盾牌彈飛到最高點就直直落下，立一面鐵盾牌',
+    hints: [{ r: 1, t: '石台上你的兵比敵軍多，神威大砲就替你裝填，下一輪跟著你開火。飛兵每一輪開火時會自己飛上石台', ok: () => true },
+      { r: 1, t: '台上有敵兵：把他們打下台（或打倒），台上你的人多，大砲就替你打。兩邊一樣多，大砲誰都不打', ok: () => S.cannon && mesaCount(1) > 0 },
+      { r: 2, t: '盾衛的盾牌彈飛到最高點才落下：瞄得讓最高點落在石台上，鐵盾牌就立在台上，護著你的飛兵', ok: () => S.team[0].units.some((u) => u.alive && u.type === 'shieldman') },
+      { r: 2, t: '大砲已經轉向你了：這一輪先開護罩，或趕快把台上的敵兵打下去', ok: () => S.cannon && S.cannon.load === 1 }],
+    ground: [[-60, 0], [44.5, 0], [47.5, 8.4], [64.5, 8.4], [67.5, 0], [170, 0]],
+    cannon: { x: 56, y: 8.4, hw: 7.2 },
+    me: { crew: ['flyer', 'flyer', 'shieldman', 'bomb', 'rocket', 'ice'] },
+    foe: { crew: ['flyer', 'flyer', 'shieldman', 'bomb', 'rocket', 'bolt'], hp: 1.0, dmg: 1.4, open: 0.55, ai: { err: 2.8, think: 1.1, gate: 0, hate: 0, skill: 0.6, sap: 0.6, warm: 1.6 } },
+    wind: { max: 3, at: 2 },
+    sudden: 12
+  },
+  // ===== 第三十六關：地龍（最終關；54-dragon，借用魔王框架） =====
+  {
+    name: '地龍', sayTop: 1, tag: '最終魔王・鑽地突襲・地動山搖・吞城', theme: 35, y0: 4, rules: { ff: 1, crit: 1, elem: 1 }, blockHp: 2.2,
+    tip: '最後的對手是盤在黃土底下的地龍：打倒他就贏，你的城塌了就輸。每一回合他先預告招式：鑽地突襲（你城底下冒出裂紋，他開火時從那裡鑽出來咬一口，城往那一頭歪）；第二階段起地動山搖（大地翻身，你的城左右晃）；第三階段起吞城（你城上一整條紅色的，他從底下整條吞掉）。預告的那一回合開護罩就擋得下。夯土兵把被挖掉的城腳填回去，崩土兵挖得到龍穴的城腳',
+    hints: [{ r: 1, t: '地龍頭上寫著這一回合要放的招：鑽地突襲會先在你城底下標出裂紋（紅圈），那一回合開護罩就擋得下', ok: () => true },
+      { r: 1, t: '夯土兵每一輪開火時把你城腳下被挖掉的土填回去：地龍鑽過的坑，下一輪就補平', ok: () => S.team[0].units.some((u) => u.alive && u.type === 'rammer') },
+      { r: 2, t: '崩土兵挖龍穴的城腳：龍穴歪了、塌了，地龍從大殿裡摔下來，扣一大截血', ok: () => S.team[0].units.some((u) => u.alive && u.type === 'digger') },
+      { r: 2, t: '預告「地動山搖」：他開火時大地搖一秒多，疊得高的、底下空了的最容易垮。開護罩！他放完會累一回合（破綻，打他加倍）', ok: () => S.boss && S.boss.next === 'quake' && S.turn === 0 },
+      { r: 3, t: '預告「吞城」：你城上那一整條紅色的，他會從底下整條吞掉。開護罩，或讓那一條裡的兵先別待著', ok: () => S.boss && S.boss.next === 'swallow' && S.turn === 0 }],
+    soil: { x0: -46, x1: 158, k: 0.42,
+      surf: [[-46, 4], [43, 4], [48, 4.8], [52, 6.6], [56, 7.2], [60, 6.6], [64, 4.8], [69, 4], [158, 4]],
+      bed: [[-46, 0.4], [44, 0.4], [50, 1.6], [56, 2.2], [62, 1.6], [68, 0.4], [158, 0.4]] },
+    me: { castle: 'LOESS', crew: ['digger', 'rammer', 'shieldman', 'bomb', 'digger', 'rocket'] },
+    foe: { castle: 'DRAGONLAIR', crew: ['dragon', 'digger', 'rammer', 'bomb', 'shieldman'], hp: 0.75, dmg: 0.62, open: 0.55, ai: { err: 3.2, think: 1.1, gate: 0, hate: 0, skill: 0.5, sap: 0.6, warm: 1.6 } },
+    boss: { p2: 0.66, p3: 0.33, lines: 'dragon', names: { barrage: '地火連射' }, moves: [['barrage', 'burrow', null], ['quake', 'barrage', 'burrow', null], ['swallow', 'burrow', 'quake', 'barrage']], rest: ['quake', 'swallow'] },
+    wind: { max: 3, at: 3 },
+    sudden: 16
   }
 ];
 

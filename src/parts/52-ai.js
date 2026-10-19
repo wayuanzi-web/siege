@@ -256,7 +256,7 @@ function aiBegin(T) {
   const big = lead.def.big ? MUZ_BIG : 1, mx = lead.x + dir * 1.3 * big, my = lead.y + 2.3 * big;
   const tg = [];
   const night = !!S.lv.night;          // 第二十三關：看不見的兵、磚不瞄（看得見才瞄）
-  for (const u of foeT.units) if (u.alive && (!night || litAt(u.x, u.y + 1.6))) tg.push({ x: u.x, y: u.y + 1.6 * (u.def.big ? MUZ_BIG : 1), w: 1.15 + (u.def.boss ? BOSS_W : 0) + (u.hp < u.hpMax * 0.4 ? 0.25 : 0) + (u.flag ? 2.5 : 0) + (u.tpr === S.round ? 0.4 : 0) });          // 已經預告了這一輪要打的敵兵（第二十七關）：先打倒他
+  for (const u of foeT.units) if (u.alive && (!night || litAt(u.x, u.y + 1.6))) tg.push({ x: u.x, y: u.y + 1.6 * (u.def.big ? MUZ_BIG : 1), w: 1.15 + (u.def.boss ? BOSS_W : 0) + (u.hp < u.hpMax * 0.4 ? 0.25 : 0) + (u.flag ? 2.5 : 0) + (u.tpr === S.round ? 0.4 : 0) + (S.cannon && onMesa(u) ? (S.cannon.load === 1 - side ? 2.2 : 1.2) : 0) });          // 第三十五關：台頂上的敵兵（大砲已經替他們裝填了就更要緊）          // 已經預告了這一輪要打的敵兵（第二十七關）：先打倒他
   // 對方黏在自己城上的炸藥：不拿砲打（全隊的砲會砸在自己城前），靠工兵拆、對方開火時開護罩悶熄（aiReact）
   if (A.guard > 0 && rnd() < A.guard) for (const o of S.objs) {
     if (o.t === 'lantern') tg.push({ x: o.x, y: o.y, w: 1.0, obj: o });
@@ -436,7 +436,7 @@ function aiReact(T) {
   // 魔王城：看得到魔王預告的招式，連射、隕石雨的那一輪才開護罩（其他回合省著）
   let p = A.sh * 0.8;
   if (S.objs.some((o) => o.t === 'charge' && o.hp > 0 && o.side !== T.side && chargeOn(o) === T.side)) p = Math.min(1, A.sh * 1.6);          // 城上黏著對方的炸藥：開罩悶熄它
-  if (S.boss && T.side === 0) p = S.boss.next === 'barrage' || S.boss.next === 'meteor' || S.boss.next === 'flip' || (S.boss.next === 'judge' && structFrac(0) > structFrac(1)) ? Math.min(1, A.sh * 1.6) : A.sh * 0.25;          // 天秤審判：自己的城比較好才擋          // 天秤審判、乾坤倒轉（第三十關）：開罩擋
+  if (S.boss && T.side === 0) p = S.boss.next === 'barrage' || S.boss.next === 'meteor' || S.boss.next === 'flip' || (S.boss.next === 'judge' && structFrac(0) > structFrac(1)) || (S.dragon && DRAGON_MOVES[S.boss.next]) ? Math.min(1, A.sh * 1.6) : A.sh * 0.25;          // 天秤審判：自己的城比較好才擋          // 天秤審判、乾坤倒轉（第三十關）：開罩擋
   // 機關巨獸：預告光束一定開；噴火、咬人、走到城下要踩城的那一回合看本事開；其他回合省著
   if (S.beast && T.side === 0) { const B = S.beast; p = B.next === 'beam' ? 1 : B.next === 'flame' || B.next === 'grab' || B.atWall ? Math.min(1, A.sh * 1.5) : A.sh * 0.2; }
   if (rnd() < p) simSkill(T.side, 'shield');

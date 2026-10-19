@@ -121,9 +121,87 @@ Object.assign(UNIT_ART, {
     c.restore();
     c.strokeStyle = '#8a6a3a'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(29, 38); c.quadraticCurveTo(24, 46, 19, 39); c.stroke();
     uArm(c, P, 40, 36); uArm(c, P, 50, 28);
+  },
+  flyer(c, side, P) {
+    // 飛兵：背上一對竹骨紙翼（翼面染成自己這一邊的顏色），頭上皮帽、額前一副風鏡，手上一把短弩
+    uShadow(c);
+    const wc = side ? ['#f0a090', '#c0302a'] : ['#a8c8ff', '#2a6ad8'];
+    for (const [sx, sy, ex, ey] of [[20, 26, 0, 6], [20, 28, 2, 40]]) {
+      c.beginPath(); c.moveTo(sx, sy); c.quadraticCurveTo((sx + ex) / 2 - 2, (sy + ey) / 2 - 4, ex, ey); c.lineTo(sx - 2, sy + 4); c.closePath();
+      fs(c, lg(c, sx, sy, ex, ey, [0, wc[0], 1, wc[1]]), '#3a2a14', 1.1);
+      c.strokeStyle = '#6a4a22'; c.lineWidth = 1; c.beginPath(); c.moveTo(sx, sy); c.lineTo(ex, ey); c.moveTo(sx - 1, sy + 2); c.lineTo((sx + ex) / 2 - 2, (sy + ey) / 2 + 1); c.stroke();
+    }
+    kLegs(c, P); kBody(c, P); uArm(c, P, 21, 38); kHead(c, side, P);
+    c.beginPath(); c.arc(32, 14.5, 12, Math.PI, 0); c.closePath(); fs(c, '#7a5a38', '#2a1a0e', 1.1);
+    rrect(c, 22, 9, 20, 5, 2.4); fs(c, '#3a3e48', '#14161a', 1); ell(c, 28, 11.5, 3, 2.2); fs(c, 'rgba(170,220,240,.85)', '#14161a', 0.8); ell(c, 36, 11.5, 3, 2.2); fs(c, 'rgba(170,220,240,.85)', '#14161a', 0.8);
+    c.save(); c.translate(46, 34); c.rotate(-0.08);
+    c.strokeStyle = '#6a4a22'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-8, 0); c.lineTo(8, 0); c.stroke();
+    c.strokeStyle = '#3a2a14'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(4, -6); c.quadraticCurveTo(9, 0, 4, 6); c.stroke();
+    c.strokeStyle = '#e8e0c8'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(4, -6); c.lineTo(-1, 0); c.lineTo(4, 6); c.stroke();
+    c.restore();
+    uArm(c, P, 42, 35);
+  },
+  dragon(c, side, P) {
+    // 地龍：土金色的龍身盤成一圈（一節一節的鱗、背上一排鰭），龍頭朝前：兩支鹿角、長長的龍鬚、張著嘴、眼睛發著熔岩的光
+    const eye = side ? '#ffb030' : '#7ae0ff';
+    c.fillStyle = 'rgba(6,10,30,.3)'; ell(c, 32, 59, 22, 4); c.fill();
+    c.fillStyle = rg(c, 34, 30, 4, 32, [0, 'rgba(255,150,60,.3)', 1, 'rgba(255,120,40,0)']); c.beginPath(); c.arc(34, 30, 32, 0, TAU); c.fill();
+    // 盤著的身子（後面一圈）
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    c.strokeStyle = '#5a3a14'; c.lineWidth = 15; c.beginPath(); c.moveTo(6, 54); c.bezierCurveTo(2, 34, 18, 26, 30, 40); c.bezierCurveTo(40, 52, 56, 52, 58, 40); c.stroke();
+    c.strokeStyle = lg(c, 0, 26, 0, 58, [0, '#e0b060', 0.5, '#a8762e', 1, '#6a4416']); c.lineWidth = 12.5; c.stroke();
+    c.strokeStyle = 'rgba(70,40,10,.55)'; c.lineWidth = 1.1; for (const [x, y] of [[8, 46], [11, 38], [17, 33], [24, 34], [30, 40], [36, 46], [43, 49], [50, 48], [55, 44]]) { c.beginPath(); c.arc(x, y, 3.2, 0.2, 2.6); c.stroke(); }
+    c.fillStyle = '#c0582a'; for (const [x, y, a] of [[10, 34, -0.6], [18, 28, -0.2], [27, 31, 0.3], [40, 42, 0.5], [50, 41, -0.1]]) { c.save(); c.translate(x, y); c.rotate(a); poly(c, [-2.6, 0, 0, -6, 2.6, 0]); c.fill(); c.restore(); }
+    // 脖子往上接到頭
+    c.strokeStyle = '#5a3a14'; c.lineWidth = 13; c.beginPath(); c.moveTo(56, 42); c.quadraticCurveTo(58, 28, 46, 22); c.stroke();
+    c.strokeStyle = lg(c, 40, 22, 60, 42, [0, '#e8c070', 1, '#a8762e']); c.lineWidth = 10.5; c.stroke();
+    // 頭：長長的吻、張開的嘴、鼻孔、眼睛
+    c.save(); c.translate(42, 18);
+    c.fillStyle = '#8a5a20'; poly(c, [-10, -3, 4, -6, 18, -2, 20, 2, 8, 3, -8, 6]); c.fill();
+    poly(c, [-9, -4, 2, -9, 16, -6, 21, -1, 10, 1, -6, 2]); fs(c, lg(c, 0, -9, 0, 2, [0, '#f0cc80', 1, '#b07a30']), '#3a2408', 1.1);
+    poly(c, [-6, 3, 8, 4, 19, 6, 12, 10, -4, 9]); fs(c, lg(c, 0, 3, 0, 10, [0, '#c8904a', 1, '#7a4e1c']), '#3a2408', 1.1);
+    c.fillStyle = '#ff6a2a'; poly(c, [-2, 2.4, 14, 2.6, 17, 4.6, 0, 6.6]); c.fill();
+    c.fillStyle = '#fff4dc'; for (const x of [2, 6, 10, 14]) { poly(c, [x, 1.6, x + 1.2, 4, x + 2.2, 1.6]); c.fill(); poly(c, [x, 7.6, x + 1.2, 5.2, x + 2.2, 7.6]); c.fill(); }
+    c.fillStyle = '#2a1404'; c.beginPath(); c.arc(18.4, -3.2, 0.9, 0, TAU); c.fill();
+    c.fillStyle = eye; c.beginPath(); c.ellipse(1, -4.4, 2.6, 1.6, -0.2, 0, TAU); c.fill(); c.fillStyle = '#1a0a00'; c.fillRect(0.6, -5.6, 1, 2.6);
+    // 鹿角、龍鬚
+    c.strokeStyle = '#e8dcc0'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(-4, -6); c.quadraticCurveTo(-10, -14, -6, -20); c.moveTo(-7, -13); c.lineTo(-12, -15); c.moveTo(0, -7); c.quadraticCurveTo(-2, -15, 4, -19); c.moveTo(-1, -13); c.lineTo(3, -14); c.stroke();
+    c.strokeStyle = '#e8b050'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(16, 0); c.bezierCurveTo(22, 4, 20, 12, 26, 14); c.moveTo(14, 1); c.bezierCurveTo(16, 8, 10, 12, 14, 18); c.stroke();
+    c.restore();
+  },
+  shieldman(c, side, P) {
+    // 盾衛：鐵盔、鐵甲，身前立著一面大鐵盾牌（盾上一個獸面、四角鉚釘），盾牌比人還高
+    uShadow(c); kLegs(c, P); kBody(c, P); uArm(c, P, 21, 38); kHead(c, side, P);
+    c.beginPath(); c.arc(32, 14, 12.5, Math.PI, 0); c.closePath(); fs(c, lg(c, 0, 2, 0, 14, [0, '#c8ccd4', 1, '#5a5f6a']), '#1a1c22', 1.2);
+    c.fillStyle = side ? '#c0302a' : '#2a6ad8'; c.beginPath(); c.moveTo(32, 1.5); c.lineTo(29.5, -4); c.lineTo(34.5, -4); c.closePath(); c.fill();
+    rrect(c, 40, 10, 15, 42, 2.6); fs(c, lg(c, 40, 0, 55, 0, [0, '#9aa0aa', 0.5, '#d8dce4', 1, '#6a707c']), '#121318', 1.4);
+    c.strokeStyle = side ? '#c0302a' : '#2a6ad8'; c.lineWidth = 2; c.beginPath(); c.rect(42.5, 12.5, 10, 37); c.stroke();
+    c.fillStyle = '#2a2c32'; for (const [x, y] of [[43, 13], [52, 13], [43, 49], [52, 49]]) { c.beginPath(); c.arc(x, y, 1.1, 0, TAU); c.fill(); }
+    c.beginPath(); c.arc(47.5, 30, 4.6, 0, TAU); fs(c, '#c8a050', '#3a2a10', 1); c.fillStyle = '#3a2a10'; c.fillRect(45.2, 28.4, 1.4, 1.4); c.fillRect(48.4, 28.4, 1.4, 1.4); c.fillRect(45.6, 31.6, 3.8, 1);
+    uArm(c, P, 41, 34);
   }
 });
 Object.assign(SHOT_ART, {
+  dfire(c) {          // 地火彈：一塊燒得通紅的熔岩石，拖著火星
+    c.fillStyle = rg(c, 14, 8, 0.5, 10, [0, 'rgba(255,200,90,.9)', 0.5, 'rgba(255,110,30,.45)', 1, 'rgba(255,80,20,0)']); c.beginPath(); c.arc(14, 8, 10, 0, TAU); c.fill();
+    poly(c, [10, 3, 18, 2.4, 23, 7, 20, 13, 12, 13.4, 8, 9]); fs(c, lg(c, 0, 2, 0, 14, [0, '#5a2a14', 1, '#2a1006']), '#140602', 1);
+    c.strokeStyle = '#ffb040'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(12, 5); c.lineTo(16, 8); c.lineTo(14, 11); c.moveTo(18, 5); c.lineTo(20, 9); c.stroke();
+  },
+  shenwei(c) {          // 神威大砲的砲彈：一顆大黑鐵球，一圈銅箍，引信冒著火星
+    c.beginPath(); c.arc(16, 8, 7.5, 0, TAU); fs(c, rg(c, 13, 5, 0.5, 9, [0, '#7a808c', 0.5, '#2e3238', 1, '#0e1012']), '#060708', 1.2);
+    c.strokeStyle = '#c8a050'; c.lineWidth = 1.4; c.beginPath(); c.ellipse(16, 8, 2.4, 7.4, 0, 0, TAU); c.stroke();
+    c.fillStyle = '#ffd27a'; c.beginPath(); c.arc(9, 2.5, 1.6, 0, TAU); c.fill(); c.fillStyle = '#ff7a2a'; c.beginPath(); c.arc(7.5, 1.4, 1, 0, TAU); c.fill();
+  },
+  dart(c, side) {          // 短弩箭：細細一支，箭頭分敵我
+    c.strokeStyle = '#6a4a22'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(6, 8); c.lineTo(24, 8); c.stroke();
+    poly(c, [24, 5.5, 29, 8, 24, 10.5]); c.fillStyle = side ? '#e8402e' : '#3a7ae8'; c.fill();
+    c.fillStyle = '#e8e0c8'; poly(c, [6, 8, 3, 5, 8, 8]); c.fill(); poly(c, [6, 8, 3, 11, 8, 8]); c.fill();
+  },
+  pavise(c, side) {          // 盾牌彈：一面摺起來的鐵盾牌（邊框分敵我）
+    rrect(c, 9, 2, 14, 12, 2); fs(c, lg(c, 9, 0, 23, 0, [0, '#9aa0aa', 0.5, '#d8dce4', 1, '#6a707c']), '#121318', 1.1);
+    c.strokeStyle = side ? '#e8402e' : '#3a7ae8'; c.lineWidth = 1.4; c.strokeRect(11, 4, 10, 8);
+    c.beginPath(); c.arc(16, 8, 2, 0, TAU); c.fillStyle = '#c8a050'; c.fill();
+  },
   impact(c, side) {          // 衝擊彈：短胖的鐵殼，彈頭一塊平平的撞板（一圈銅箍）
     rrect(c, 5, 3.5, 18, 9, 3); fs(c, lg(c, 0, 3.5, 0, 12.5, [0, '#b8bcc6', 0.5, '#6a6e78', 1, '#2e3036']), '#121318', 1.1);
     c.fillStyle = '#c8a050'; c.fillRect(9, 3.5, 2, 9); c.fillRect(16, 3.5, 2, 9);
