@@ -1563,7 +1563,7 @@ function renderFrame(dt, rdt) {
   drawShotFx(c);
   drawSmokes(c, t);
   if (S.floes) drawFloeWater(c, t);          // 第三十四關：翻進冰湖的城泡在水裡
-  if (S.cannon) drawPavises(c, t);          // 第三十五關：盾衛立的鐵盾牌
+  drawPavises(c, t);          // 盾衛立的鐵盾牌（第三十五、三十六關、演武場）
   if (S.dragon) drawDragon(c, t);          // 第三十六關：地龍的預告、從地底冒出來（71-dragon-draw）          // 第三十三關：煙幕（蓋在城、兵、砲彈上面）
   drawCaveDark(c, t);          // 第十七關：礦坑裡暗下來
   drawNight(c, t);          // 第二十三關：黑夜（爆炸、火花畫在黑夜上面：一炸就看得到）

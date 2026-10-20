@@ -13,14 +13,16 @@ const BOSS_LINES_DRAGON = {
   next: { barrage: '地火，噴！', burrow: '我從你腳底下鑽出來。', quake: '這一輪，大地翻身！', swallow: '看準那一條——我要吞了它！' }
 };
 const DRAGON_MOVES = { burrow: 1, quake: 1, swallow: 1 };
-const QUAKE_T = 1.3, QUAKE_A = 0.42, QUAKE_F = 2.3;          // 地動山搖：搖多久、左右的加速度是重力的幾倍、一秒搖幾下
+// 地動山搖：搖多久（T）、左右的加速度是重力的幾倍（A）、一秒搖幾下（F）；越高的磚晃得越兇（城腳 lo 倍、城頂 hi 倍：整座城一起晃的話，城腳的摩擦就撐住了）
+// 光靠搖，城不是整座撐住（沒事）就是整座垮掉：所以每塊磚先照高度裂一截（D：城頂的磚裂掉幾成），再搖一搖讓裂的地方鬆開
+const QUAKE = { T: 1.4, A: 0.3, F: 1.6, lo: 0.2, hi: 1.4, D: 0.38 };
 function dragonSetup() { S.dragon = S.lv.boss && S.lv.boss.lines === 'dragon' ? { mark: null, show: null } : null; S.quake = null; }
 // 預告（bossRound 選好招的時候）：鑽地挑你城底下的一頭、吞城挑你城上的一條
 function dragonMark(m) {
   const D = S.dragon; if (!D) return; D.mark = null;
   const st = S.st[0]; if (!st) return;
   if (m === 'burrow') {
-    const ends = [st.x0 + 2.2, st.x1 - 2.2, st.cx + (rnd() - 0.5) * st.w * 0.3], x = ends[rnd() < 0.75 ? ri(2) : 2];
+    const x = rnd() < 0.5 ? st.x0 + 2.2 : st.x1 - 2.2;          // 挑城的一頭（挖在中間的話城基跨過坑，幾乎沒事）
     D.mark = { t: 'burrow', x, y: soilY(x), r: 4.4, t0: S.time };
   } else if (m === 'swallow') {
     const x = st.x0 + CS * 1.5 + rnd() * Math.max(1, st.w - CS * 3);
@@ -41,16 +43,27 @@ function dragonAct(bu) {
     ev('dburrow', M.x, soilY(M.x), 1);
   } else if (M.t === 'swallow') {
     soilCarve(M.x, soilY(M.x) - 0.8, 2.6);
+    // 只打真的跨進紅條裡的磚（磚的範圍跟紅條有交集）；長樑只打在紅條那一段（blockHurt 的落點給紅條中線）
+    const k = Math.min(1, 0.85 * S.team[1].dmg / 0.6);
     for (const b of st.blocks) {
       if (b.dead || !b.body) continue;
-      const p = b.body.getPosition(), hw = M.hw + Math.max(b.w, b.h) * 0.3;
-      if (Math.abs(p.x - M.x) < hw) { blockHurt(b, b.hm * 0.95, K_CRUSH, 1, p.x, p.y); if (!b.dead && b.body) b.body.applyLinearImpulse({ x: 0, y: b.mass * 4 }, p, true); }
+      let lx = 1e9, ux = -1e9; for (let f = b.body.getFixtureList(); f; f = f.getNext()) { const A = f.getAABB(0); if (A.lowerBound.x < lx) lx = A.lowerBound.x; if (A.upperBound.x > ux) ux = A.upperBound.x; }
+      if (ux < M.x - M.hw || lx > M.x + M.hw) continue;
+      const p = b.body.getPosition(), cut = Math.min(ux, M.x + M.hw) - Math.max(lx, M.x - M.hw), frac = clamp(cut / Math.max(0.1, ux - lx), 0.35, 1);
+      blockHurt(b, b.hm * k * frac, K_CRUSH, 1, clamp(M.x, lx, ux), p.y); if (!b.dead && b.body) b.body.applyLinearImpulse({ x: 0, y: b.mass * 4 * frac }, p, true);
     }
     for (const u of S.team[0].units) if (u.alive && Math.abs(u.x - M.x) < M.hw + 0.6) { hurtUnit(u, 46 * S.team[1].dmg, 1, K_CRUSH); if (u.alive && u.body) u.body.applyLinearImpulse({ x: (u.x < M.x ? -1 : 1) * u.mass * 3, y: u.mass * 5 }, u.body.getPosition(), true); }
     D.show = { t: 'swallow', x: M.x, y: st.y0, a: 0, T: 2.0, h: st.h };
     ev('dswallow', M.x, st.y0 + st.h * 0.4, 1);
   } else if (M.t === 'quake') {
-    S.quake = { t: 0, T: QUAKE_T };
+    S.quake = { t: 0, T: QUAKE.T };
+    const H = Math.max(4, st.h), k = S.team[1].dmg / 0.6;
+    for (const b of st.blocks) {
+      if (b.dead || !b.body || b.base || !b.inPlace) continue;
+      const p = b.body.getPosition(), hf = clamp((p.y - st.y0) / H, 0, 1);
+      blockHurt(b, (b.seg ? b.segM || b.hm : b.hm) * QUAKE.D * (0.25 + 0.75 * hf) * k, K_CRUSH, 1, p.x, p.y);
+    }
+    for (const u of S.team[0].units) if (u.alive) hurtUnit(u, 8 * k, 1, K_CRUSH);
     ev('dquake', st.cx, st.y0, 1);
   }
   S.chainT = S.time;
@@ -59,11 +72,13 @@ function dragonAct(bu) {
 const _qf = { x: 0, y: 0 };
 function quakeForces(dt) {
   const Q = S.quake; Q.t += dt; if (Q.t > Q.T) { S.quake = null; return; }
-  const env = Math.sin(Math.PI * Q.t / Q.T), a = GRAV * QUAKE_A * env * Math.sin(TAU * QUAKE_F * Q.t);
+  if (S.team[0].shield.on) return;          // 半路開了護罩：擋下來
+  const st = S.st[0], env = Math.sin(Math.PI * Q.t / Q.T), a = GRAV * QUAKE.A * env * Math.sin(TAU * QUAKE.F * Q.t), H = Math.max(4, st.h);
   for (const b of S.blocks) {
     if (b.dead || !b.body || b.base || b.side !== 0 || b.body.getType() === 'static') continue;
     if (!b.body.isAwake()) b.body.setAwake(true);
-    _qf.x = a * b.mass; _qf.y = 0; b.body.applyForceToCenter(_qf, true);
+    const p = b.body.getPosition(), w = QUAKE.lo + (QUAKE.hi - QUAKE.lo) * clamp((p.y - st.y0) / H, 0, 1);
+    _qf.x = a * b.mass * w; _qf.y = 0; b.body.applyForceToCenter(_qf, true);
   }
   for (const u of S.team[0].units) if (u.alive && u.body) { _qf.x = a * u.mass * 0.6; _qf.y = 0; u.body.applyForceToCenter(_qf, true); }
 }

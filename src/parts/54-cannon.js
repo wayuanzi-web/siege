@@ -51,10 +51,10 @@ function cannonStep(dt) {
 /* ---------- 飛兵 ---------- */
 // 自己這一邊開火時：不在台上就飛上去（從城頂一躍）；在台上就射台上最近的敵兵
 function flyerAct(u) {
-  const C = S.cannon; if (!C || !u.alive) return;
-  if (onMesa(u)) {
+  const C = S.cannon; if (!u.alive) return;
+  if (!C || onMesa(u)) {          // 沒有石台的戰場（演武場）：一樣用短弩射最近的敵兵
     let best = null, bd = 1e9;
-    for (const e of S.team[1 - u.side].units) if (onMesa(e)) { const d = Math.abs(e.x - u.x); if (d < bd) { bd = d; best = e; } }
+    for (const e of S.team[1 - u.side].units) if (e.alive && (!C || onMesa(e))) { const d = Math.hypot(e.x - u.x, e.y - u.y); if (d < bd && (C || d < 60)) { bd = d; best = e; } }
     if (!best) return;
     const mx = u.x + (best.x > u.x ? 0.7 : -0.7), my = u.y + 1.5;
     aimFor(mx, my, best.x, best.y + 0.9, Math.max(0.25, bd / 22), 0, _cv, 1);
@@ -64,13 +64,13 @@ function flyerAct(u) {
   }
   const st = u.st, top = Math.max(st.y0 + st.h, u.y) + 1.6, sx = u.x;
   // 落點：台頂上自己這一半，避開已經站著的人
-  const dir = u.side === 0 ? -1 : 1, taken = S.units.filter((q) => q !== u && onMesa(q)).map((q) => q.x);
+  const dir = u.side === 0 ? -1 : 1, taken = S.units.filter((q) => q !== u && q.alive && (onMesa(q) || flying(q))).map((q) => flying(q) && q.flyTo !== undefined ? q.flyTo : q.x);          // 還在空中的隊友：算他要落的那一點
   let lx = C.x + dir * 3.4;
   for (let k = 0; k < 6; k++) { const x = C.x + dir * (3.4 + (k % 3) * 1.1 + (k >= 3 ? 0.55 : 0)); if (taken.every((tx) => Math.abs(tx - x) > 0.9)) { lx = x; break; } }          // 站在大砲兩旁（大砲佔著中間）
   u.body.setTransform({ x: sx, y: top + u.bh / 2 }, 0);
   aimFor(sx, top, lx, C.y + 0.4, 1.35, 0, _cv, 1);
   u.body.setLinearVelocity({ x: _cv[0], y: _cv[1] }); u.body.setAwake(true);
-  u.flyT = S.time; u.recoil = 1; S.chainT = S.time;
+  u.flyT = S.time; u.flyTo = lx; u.recoil = 1; S.chainT = S.time;
   ev('flyup', sx, top, u.side);
 }
 // 飛兵正在飛（剛起跳的三秒內）：開場護符不要把他的速度壓下來、出城也不送回去
@@ -79,12 +79,22 @@ function flying(u) { return !!(u.def.fly && u.flyT && S.time - u.flyT < 3); }
 /* ---------- 盾衛：盾牌彈 ---------- */
 const _pv = { y: 0, hit: false };
 function _pvCb(f, p, n, fr) { if (f.isSensor()) return -1; const o = f.getUserData() || (f.getBody() && f.getBody().getUserData()); if (o && o.isUnit) return -1; _pv.y = p.y; _pv.hit = true; _pv.terr = f.getBody() === PH.ground; return fr; }          // 回傳 fr：只留最近的那一個
+const _pvq = { hit: false };
+function _pvAt(x, y) { _pv.hit = false; PH.world.rayCast({ x, y }, { x, y: y - 90 }, _pvCb); return _pv.hit ? { y: _pv.y, terr: _pv.terr } : null; }
 // 飛到最高點：從那裡往下找第一個站得住的面（地面、石台、磚頂），立一面鐵盾牌
 function paviseDrop(side, x, y, W) {
-  const P = W.pavise; _pv.hit = false; PH.world.rayCast({ x, y }, { x, y: y - 90 }, _pvCb);
-  if (!_pv.hit) { ev('pavisemiss', x, y, side); return; }
-  const h = P.h, b = mkBlock(S.rubble, { mat: M_IRON, kind: 'box', x, y: _pv.y + h / 2 + 0.06, w: P.w, h, a: 0, awake: true });
-  if (_pv.terr) b.body.setType('static');          // 立在地上、石台上：盾牌腳插進土裡（打不倒，只打得碎）；立在城頂上的跟著城一起動
+  const P = W.pavise, h = P.h;
+  // 盾牌的左、中、右各往下找一次，立在最高的那個面上（只看中間那一條，常常一半插進旁邊的牆、別的盾牌裡）
+  let gy = -1e9, terr = true;
+  for (const dx of [-P.w / 2 + 0.05, 0, P.w / 2 - 0.05]) { const q = _pvAt(x + dx, y); if (q) { if (q.y > gy) gy = q.y; if (!q.terr) terr = false; } }
+  if (gy < -1e8) { ev('pavisemiss', x, y, side); return; }
+  // 立下去的地方已經有東西（落點正好在牆裡、旁邊的盾牌裡）：不立
+  _pvq.hit = false; const lo = { x: x - P.w / 2 + 0.04, y: gy + 0.1 }, hi = { x: x + P.w / 2 - 0.04, y: gy + h - 0.05 };
+  PH.world.queryAABB({ lowerBound: lo, upperBound: hi }, (f) => { if (f.isSensor() || f.getBody() === PH.ground) return true; const o = f.getUserData() || f.getBody().getUserData(); if (o && o.isUnit) return true; _pvq.hit = true; return false; });
+  if (_pvq.hit) { ev('pavisemiss', x, gy + 1, side); return; }
+  const b = mkBlock(S.rubble, { mat: M_IRON, kind: 'box', x, y: gy + h / 2 + 0.06, w: P.w, h, a: 0, awake: true });
+  _pv.y = gy;
+  if (terr && !S.soil && !S.floes) b.body.setType('static');          // 立在地上、石台上：盾牌腳插進土裡（打不倒，只打得碎）；立在城頂上的跟著城一起動。地面挖得動、會裂開的關卡不插（不然土挖掉了盾牌懸在半空）
   b.wt = 0; b.pavise = S.time; b.pvSide = side; b.hp = b.hm = P.hp * (side === 1 ? S.team[1].hpMul : 1); b.hitBy = side;
   // 每一邊最多立三面（最舊的那一面碎掉）
   const L = S.rubble.blocks.filter((q) => q.pavise && q.pvSide === side && !q.dead); if (L.length > 3) { L.sort((a, c) => a.pavise - c.pavise); blockKill(L[0], 2, K_CRUSH); }

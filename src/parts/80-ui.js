@@ -362,7 +362,7 @@ function showResult(won, st) {
 function unitPortrait(type, sd) {
   const def = UNIT[type], cv = document.createElement('canvas'); cv.width = cv.height = 96; const c = cv.getContext('2d'); c.scale(96 / 64, 96 / 64); c.lineJoin = 'round'; c.lineCap = 'round';
   if (sd === 1) { c.translate(64, 0); c.scale(-1, 1); }
-  c.translate(0, def.big ? 12 : 7);                            // 帽子、角畫在格子上緣外面：往下挪才不會被切掉
+  c.translate(def.port ? def.port[0] : 0, def.port ? def.port[1] : def.big ? 12 : 7);                            // 帽子、角畫在格子上緣外面：往下挪才不會被切掉；port：自己指定頭像要看哪一塊（地龍：龍頭）
   (UNIT_ART[type] || UNIT_ART.rocket)(c, sd, TEAM_PAL[sd]);
   return cv;
 }

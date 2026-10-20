@@ -477,6 +477,7 @@ function physStep(dt) {
         } else {
           // 摔下來、被砸到：很痛，但一下最多扣四成血（城塌了、被轟下城，人還在，站起來接著打）
           if (o.thrown) { o.thrown = 0; continue; }          // 被機關巨獸甩出去的：咬那一下已經扣過了，落地不再扣
+          if (o.def.fly && flying(o)) continue;          // 第三十五關：飛兵自己飛上石台，落地不算摔
           { const oth = k ? r.a : r.b; if (oth && oth.weight) continue; }          // 千斤鐵砣砸到：砸中那一下（ud）已經扣過了，不再照撞擊算一次
           const d = (dv - UIMP_V0) * UIMP_K;
           if (d > 0) hurtUnit(o, Math.min(d, o.hpMax * UNIT_FALL_MAX), o.side === credit ? 2 : credit, K_CRUSH);

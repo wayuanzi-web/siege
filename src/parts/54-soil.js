@@ -118,7 +118,7 @@ function soilTamp(u) {
   if (left > 0.05) {
     const dir = u.side === 0 ? 1 : -1, bx = (u.side === 0 ? st.fx1 : st.fx0) + dir * 1.8, BERM = 2.4, BW = 2.4;
     const j0 = Math.max(0, Math.ceil((bx - BW - G.x0) / SOIL_DX)), j1 = Math.min(G.n - 1, Math.floor((bx + BW - G.x0) / SOIL_DX)), cp = soilCaps(j0, j1);
-    for (let pass = 0; pass < 4 && left > 0.02; pass++) for (let i = j0; i <= j1 && left > 0; i++) { const x = G.x0 + i * SOIL_DX, q = Math.cos(clamp((x - bx) / BW, -1, 1) * Math.PI / 2), base = Math.max(G.h0[i], soilY(bx)), top = Math.min(base + BERM * q * q, cp[i - j0]); const d = Math.min(left * 0.25, Math.max(0, top - G.h[i]) * 0.5); if (d <= 0.005) continue; G.h[i] += d; left -= d; got += d; berm += d; if (x < xa) xa = x; if (x > xb) xb = x; }
+    for (let pass = 0; pass < 4 && left > 0.02; pass++) for (let i = j0; i <= j1 && left > 0; i++) { const x = G.x0 + i * SOIL_DX, q = Math.cos(clamp((x - bx) / BW, -1, 1) * Math.PI / 2), base = G.h0[i], top = Math.min(base + BERM * q * q, cp[i - j0]); const d = Math.min(left * 0.25, Math.max(0, top - G.h[i]) * 0.5); if (d <= 0.005) continue; G.h[i] += d; left -= d; got += d; berm += d; if (x < xa) xa = x; if (x > xb) xb = x; }
   }
   if (got > 0.02) { soilMark(xa, xb); G.piles += got * SOIL_DX; ev('tamp', (xa + xb) / 2, soilY((xa + xb) / 2), u.side, got * SOIL_DX, berm > got * 0.6 ? 1 : 0); }          // e：1 是堆土堤（城下沒有坑）
   u.recoil = 1;

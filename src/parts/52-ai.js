@@ -437,6 +437,7 @@ function aiReact(T) {
   let p = A.sh * 0.8;
   if (S.objs.some((o) => o.t === 'charge' && o.hp > 0 && o.side !== T.side && chargeOn(o) === T.side)) p = Math.min(1, A.sh * 1.6);          // 城上黏著對方的炸藥：開罩悶熄它
   if (S.boss && T.side === 0) p = S.boss.next === 'barrage' || S.boss.next === 'meteor' || S.boss.next === 'flip' || (S.boss.next === 'judge' && structFrac(0) > structFrac(1)) || (S.dragon && DRAGON_MOVES[S.boss.next]) ? Math.min(1, A.sh * 1.6) : A.sh * 0.25;          // 天秤審判：自己的城比較好才擋          // 天秤審判、乾坤倒轉（第三十關）：開罩擋
+  if (S.cannon && S.cannon.load === 1 - T.side && mesaHeld() === 1 - T.side) p = Math.min(1, A.sh * 1.6);          // 第三十五關：神威大砲對準自己了
   // 機關巨獸：預告光束一定開；噴火、咬人、走到城下要踩城的那一回合看本事開；其他回合省著
   if (S.beast && T.side === 0) { const B = S.beast; p = B.next === 'beam' ? 1 : B.next === 'flame' || B.next === 'grab' || B.atWall ? Math.min(1, A.sh * 1.5) : A.sh * 0.2; }
   if (rnd() < p) simSkill(T.side, 'shield');

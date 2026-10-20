@@ -435,7 +435,7 @@ function unitsStep(dt) {
     // 機關巨獸那一邊（第十八關）：砲台上的兵離開砲台才算摔出去；巨獸放出來的小機械兵、摔到地上的兵本來就在地上走
     const outNow = st.beast ? !!u.fr && Math.abs(ux - u.fr.x0) > BEAST.turret.hw + OUT_M && !u.air : (ux < st.x0 - OUT_M || ux > st.x1 + OUT_M) && !u.air;
     if (outNow && (u.def.big || (r1Unit(u) && u.outOk !== S.vol && !u.def.fly))) { u.outT += dt; if (u.outT > 0.6) { if (u.def.big) bossReturn(u); else unitHome(u); } } else u.outT = 0;
-    if (outNow && !u.out) { u.out = 1; ev('landout', u.x, u.y, u.side, u.slot); } else if (!outNow && !u.air) u.out = 0;
+    if (outNow && !u.out) { u.out = 1; if (!u.def.fly) ev('landout', u.x, u.y, u.side, u.slot); }          // 飛兵自己飛出去的：不跳「摔出城外」 else if (!outNow && !u.air) u.out = 0;
   }
   /* 兵跟兵不碰撞，所以掉到同一個地方會疊在一起：往兩邊慢慢推開（魔王不動，推小兵）。只在砲擊進行中推。
      推的方向前面沒有地可以踩就不推（寧可兩個人擠著，也不要把人推下去）；推了兩秒還分不開（被瓦礫擋住、擠在一格寬的小隔間裡）
@@ -1385,7 +1385,7 @@ function simInit(idx, up, seed, diff, opts) {
   SH.n = 0; SH.cnt[0] = SH.cnt[1] = SH.cnt[2] = 0;
   S.structs = []; S.blocks = []; S.balls = []; S.units = []; S.gates = []; S.gsp = []; S.objs = []; S.marks = []; S.pend = []; S.bitUse.fill(0);
   S.wind = 0; S.gust = null; S.rage = 1; S.sudden = false; S.nburn = 0; S.burnT = 0; S.chain = 0; S.chainT = -99; S.vol = 0; S.nfrag = 0; S.bid = 0; S.hz = 0; S.endBar[0] = S.endBar[1] = 0; S.flags = [null, null];
-  S.gpts = lv.ground || null; S.voids = lv.voids || null; S.soil = lv.soil ? soilMake(lv.soil) : null; if (S.soil) S.gpts = soilPts(); S.deep = null; S.gk = lv.space ? lv.space.gk : 1; S.stars = []; S.flip = null; S.tele = null; S.gears = null; S.astro = null; S.nanchor = 0; S.boostReq = [false, false];          // gk：第二十八關太空裡砲彈的重力；soil：第三十一關炸得出坑的黃土（54-soil）
+  S.gpts = lv.ground || null; S.voids = lv.voids || null; S.soil = lv.soil ? soilMake(lv.soil) : null; if (S.soil) S.gpts = soilPts(); S.deep = null; S.gk = lv.space ? lv.space.gk : 1; S.stars = []; S.flip = null; S.quake = null; S.cannon = null; S.dragon = null; S.tele = null; S.gears = null; S.astro = null; S.nanchor = 0; S.boostReq = [false, false];          // gk：第二十八關太空裡砲彈的重力；soil：第三十一關炸得出坑的黃土（54-soil）
   S.ropes = []; S.welds = []; S.pivots = []; S.pins = []; S.plats = []; S.pulleys = []; S.rotors = []; S.rollers = []; S.bell = null; S.doms = []; S.drops = []; S.water = lv.water ? Object.assign({ rho: 0.85, cur: 2.2 }, lv.water) : null;
   envInit();          // 第三篇的環境（潮汐……）
   S.stat = { fired: 0, peak: 0, swarm: 1, cells: 0, kills: 0, gates: 0, lost: 0, chain: 0, amp: 1, hit: 0 };

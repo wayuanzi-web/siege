@@ -662,7 +662,7 @@ const LEVELS = [
     ground: [[-60, 0], [44.5, 0], [47.5, 8.4], [64.5, 8.4], [67.5, 0], [170, 0]],
     cannon: { x: 56, y: 8.4, hw: 7.2 },
     me: { crew: ['flyer', 'flyer', 'shieldman', 'bomb', 'rocket', 'ice'] },
-    foe: { crew: ['flyer', 'flyer', 'shieldman', 'bomb', 'rocket', 'bolt'], hp: 1.0, dmg: 1.4, open: 0.55, ai: { err: 2.8, think: 1.1, gate: 0, hate: 0, skill: 0.6, sap: 0.6, warm: 1.6 } },
+    foe: { crew: ['flyer', 'flyer', 'shieldman', 'bomb', 'rocket', 'bolt'], hp: 1.0, dmg: 1.65, open: 0.55, ai: { err: 2.8, think: 1.1, gate: 0, hate: 0, skill: 0.6, sap: 0.6, warm: 1.6 } },
     wind: { max: 3, at: 2 },
     sudden: 12
   },
@@ -679,7 +679,7 @@ const LEVELS = [
       surf: [[-46, 4], [43, 4], [48, 4.8], [52, 6.6], [56, 7.2], [60, 6.6], [64, 4.8], [69, 4], [158, 4]],
       bed: [[-46, 0.4], [44, 0.4], [50, 1.6], [56, 2.2], [62, 1.6], [68, 0.4], [158, 0.4]] },
     me: { castle: 'LOESS', crew: ['digger', 'rammer', 'shieldman', 'bomb', 'digger', 'rocket'] },
-    foe: { castle: 'DRAGONLAIR', crew: ['dragon', 'digger', 'rammer', 'bomb', 'shieldman'], hp: 0.75, dmg: 0.62, open: 0.55, ai: { err: 3.2, think: 1.1, gate: 0, hate: 0, skill: 0.5, sap: 0.6, warm: 1.6 } },
+    foe: { castle: 'DRAGONLAIR', crew: ['dragon', 'digger', 'rammer', 'bomb', 'shieldman'], hp: 0.75, dmg: 0.55, open: 0.55, ai: { err: 3.2, think: 1.1, gate: 0, hate: 0, skill: 0.5, sap: 0.6, warm: 1.6 } },
     boss: { p2: 0.66, p3: 0.33, lines: 'dragon', names: { barrage: '地火連射' }, moves: [['barrage', 'burrow', null], ['quake', 'barrage', 'burrow', null], ['swallow', 'burrow', 'quake', 'barrage']], rest: ['quake', 'swallow'] },
     wind: { max: 3, at: 3 },
     sudden: 16

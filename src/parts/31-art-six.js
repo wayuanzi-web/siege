@@ -126,11 +126,11 @@ Object.assign(UNIT_ART, {
     // 飛兵：背上一對竹骨紙翼（翼面染成自己這一邊的顏色），頭上皮帽、額前一副風鏡，手上一把短弩
     uShadow(c);
     const wc = side ? ['#f0a090', '#c0302a'] : ['#a8c8ff', '#2a6ad8'];
-    for (const [sx, sy, ex, ey] of [[20, 26, 0, 6], [20, 28, 2, 40]]) {
-      c.beginPath(); c.moveTo(sx, sy); c.quadraticCurveTo((sx + ex) / 2 - 2, (sy + ey) / 2 - 4, ex, ey); c.lineTo(sx - 2, sy + 4); c.closePath();
-      fs(c, lg(c, sx, sy, ex, ey, [0, wc[0], 1, wc[1]]), '#3a2a14', 1.1);
-      c.strokeStyle = '#6a4a22'; c.lineWidth = 1; c.beginPath(); c.moveTo(sx, sy); c.lineTo(ex, ey); c.moveTo(sx - 1, sy + 2); c.lineTo((sx + ex) / 2 - 2, (sy + ey) / 2 + 1); c.stroke();
-    }
+    // 一面扇形的紙翼：竹骨從肩膀散開，骨和骨之間的紙微微往裡凹
+    const pts = [[6, 3], [-1, 14], [-2, 27], [3, 39], [12, 44]];
+    c.beginPath(); c.moveTo(21, 27); for (let k = 0; k < pts.length; k++) { const [x, y] = pts[k]; if (k === 0) c.lineTo(x, y); else { const [px, py] = pts[k - 1]; c.quadraticCurveTo((px + x) / 2 + 2.5, (py + y) / 2, x, y); } } c.closePath();
+    fs(c, lg(c, 21, 27, -2, 20, [0, wc[0], 1, wc[1]]), '#3a2a14', 1.1);
+    c.strokeStyle = '#6a4a22'; c.lineWidth = 1.1; c.beginPath(); for (const [x, y] of pts) { c.moveTo(21, 27); c.lineTo(x, y); } c.stroke();
     kLegs(c, P); kBody(c, P); uArm(c, P, 21, 38); kHead(c, side, P);
     c.beginPath(); c.arc(32, 14.5, 12, Math.PI, 0); c.closePath(); fs(c, '#7a5a38', '#2a1a0e', 1.1);
     rrect(c, 22, 9, 20, 5, 2.4); fs(c, '#3a3e48', '#14161a', 1); ell(c, 28, 11.5, 3, 2.2); fs(c, 'rgba(170,220,240,.85)', '#14161a', 0.8); ell(c, 36, 11.5, 3, 2.2); fs(c, 'rgba(170,220,240,.85)', '#14161a', 0.8);
