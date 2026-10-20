@@ -435,7 +435,7 @@ function unitsStep(dt) {
     // 機關巨獸那一邊（第十八關）：砲台上的兵離開砲台才算摔出去；巨獸放出來的小機械兵、摔到地上的兵本來就在地上走
     const outNow = st.beast ? !!u.fr && Math.abs(ux - u.fr.x0) > BEAST.turret.hw + OUT_M && !u.air : (ux < st.x0 - OUT_M || ux > st.x1 + OUT_M) && !u.air;
     if (outNow && (u.def.big || (r1Unit(u) && u.outOk !== S.vol && !u.def.fly))) { u.outT += dt; if (u.outT > 0.6) { if (u.def.big) bossReturn(u); else unitHome(u); } } else u.outT = 0;
-    if (outNow && !u.out) { u.out = 1; if (!u.def.fly) ev('landout', u.x, u.y, u.side, u.slot); }          // 飛兵自己飛出去的：不跳「摔出城外」 else if (!outNow && !u.air) u.out = 0;
+    if (outNow && !u.out) { u.out = 1; if (!u.def.fly) ev('landout', u.x, u.y, u.side, u.slot); } else if (!outNow && !u.air) u.out = 0;          // 飛兵自己飛出去的：不跳「摔出城外」
   }
   /* 兵跟兵不碰撞，所以掉到同一個地方會疊在一起：往兩邊慢慢推開（魔王不動，推小兵）。只在砲擊進行中推。
      推的方向前面沒有地可以踩就不推（寧可兩個人擠著，也不要把人推下去）；推了兩秒還分不開（被瓦礫擋住、擠在一格寬的小隔間裡）
