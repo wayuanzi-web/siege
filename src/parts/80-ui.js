@@ -430,8 +430,8 @@ function hudUpdate() {
   if (uk !== HUD.ult) { HUD.ult = uk; bu.style.setProperty('--p', armed ? '1' : up.toFixed(3)); bu.classList.toggle('ready', up >= 1 && !armed); bu.classList.toggle('on', armed); $('ultNum').textContent = armed ? '已上膛' : up >= 1 ? '可用' : Math.floor(up * 100) + '%'; }
   // 兵比敵軍少：連珠集氣加快（按鈕上掛一個「逆轉」的小牌子）
   const boost = S.state === 'play' && ultK(0) > 1; if (boost !== HUD.boost) { HUD.boost = boost; bu.classList.toggle('boost', boost); }
-  const sp = clamp(T.shield.c / T.shield.need, 0, 1), son = T.shield.on, sk = Math.round(sp * 100) + (son ? 1000 : 0);
-  if (sk !== HUD.sh) { HUD.sh = sk; bs.style.setProperty('--p', son ? '1' : sp.toFixed(3)); bs.classList.toggle('ready', sp >= 1 && !son); bs.classList.toggle('on', son); $('shNum').textContent = son ? '展開中' : sp >= 1 ? '可用' : Math.floor(sp * 100) + '%'; }
+  const sp = clamp(T.shield.c / T.shield.need, 0, 1), son = T.shield.on, late = !!(S.lv && S.lv.simul && S.phase !== 'aim' && !son), sk = Math.round(sp * 100) + (son ? 1000 : 0) + (late ? 2000 : 0);          // late：第三十三關開火之後就開不了護罩
+  if (sk !== HUD.sh) { HUD.sh = sk; bs.style.setProperty('--p', son ? '1' : sp.toFixed(3)); bs.classList.toggle('ready', sp >= 1 && !son && !late); bs.classList.toggle('on', son); $('shNum').textContent = son ? '展開中' : late && sp >= 1 ? '下一輪' : sp >= 1 ? '可用' : Math.floor(sp * 100) + '%'; }
   if (S.deep) {
     // 第三十二關：上下兩層的海流（上層、下層各往哪邊流多快）
     const D = S.deep, wk = 'd' + D.top + ':' + D.bot;

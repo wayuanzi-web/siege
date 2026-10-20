@@ -401,7 +401,7 @@ function stressStep(dt, act) {
     if (b.sL > cap) {
       b.sT += dt; S.chainT = S.time;          // 還在嘎吱：回合先別結束
       if (b.sT > 0.22) {
-        const k = Math.min(2.5, b.sL / cap - 0.8) * dt, by = b.side === credit ? 2 : credit;
+        const k = Math.min(2.5, b.sL / cap - 0.8) * dt, by = crOf(b.side, credit);
         // 長樑、樓板：從受力最集中的那一段斷（懸臂樑插進岩壁的那一截、只剩一根柱子撐著的那一頭），不是整根一起碎
         if (b.seg) blockHurt(b, b.segM * 1.3 * k, K_CRUSH, by, b.sPx, b.sPy); else blockHurt(b, b.hm * 0.55 * k, K_CRUSH, by);
         b.creak = (b.creak || 0) - dt; if (b.creak <= 0 && !b.dead) { b.creak = 0.45; const p = b.seg ? { x: b.sPx, y: b.sPy } : b.body.getPosition(); ev('creak', p.x, p.y + (b.seg ? 0 : b.h * 0.3), b.mat, b.sL / cap); }

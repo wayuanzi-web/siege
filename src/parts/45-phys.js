@@ -231,10 +231,13 @@ function blockKill(b, side, kind, clean) {
   if (PH.inStep) PH.kill.push(b.body); else PH.world.destroyBody(b.body);
   b.body = null;
 }
+/* 這一下的功勞算誰的：被打壞的是自己的東西就不算（2）。第三十三關兩邊同時開火（S.turn 一直是 0）：算給被打的那一邊的對手 */
+function crOf(vs, credit) { if (credit < 2 && S.lv.simul && vs < 2) return 1 - vs; return vs === credit ? 2 : credit; }
 // 這一輪又垮了一塊：同一塊磚一輪只算一次，小擺設不算，打的人自己的城也不算
 function chainCount(b) {
   if (b.prop || b.frag) return;
   S.chainT = S.time;                 // 還在垮：回合先別結束
+  if (S.lv.simul) { if (b.chV === S.vol || S.phase === 'hazard' || !(b.side < 2)) return; b.chV = S.vol; S.chain2[1 - b.side]++; return; }          // 第三十三關：兩邊各算各的
   if (b.chV === S.vol || b.side === S.turn || S.phase === 'hazard') return;
   b.chV = S.vol; S.chain++;
 }
@@ -440,7 +443,7 @@ function physStep(dt) {
     // 先算這一下（琉璃吊燈撞到東西就碎，碎了就來不及算了）
     { const a = r.a, b = r.b, hb = a && a.isBlock && a.hang && !a.dead ? a : b && b.isBlock && b.hang && !b.dead ? b : null, u = hb === a ? b : a;
       if (hb && u && u.isUnit && u.alive && r.vn > 5 && (hb === a ? -r.ny : r.ny) > 0.3 && (hb.hangFree || r.vn > 7) && !(S.time < (u.hangCd || 0))) {
-        u.hangCd = S.time + 1; const by = hb.hitBy !== undefined ? hb.hitBy : u.side === credit ? 2 : credit;
+        u.hangCd = S.time + 1; const by = hb.hitBy !== undefined ? hb.hitBy : crOf(u.side, credit);
         ev('bonk', r.x, r.y, hb.hang);
         hurtUnit(u, u.def.big ? u.hpMax * (hb.hang === 'lamp' ? 0.16 : 0.12) : Math.min(170, hb.mass * r.vn * 0.32), by, K_CRUSH);
       } }
@@ -451,21 +454,21 @@ function physStep(dt) {
         if (o.dead) continue;
         // 還在原位的磚，不會被同一座城裡「也還在原位」的磚撞壞：樓板被震得彈一下，不該把撐著它的牆和柱子壓碎
         const oth = k ? r.a : r.b; if (o.inPlace && oth && oth.isBlock && oth.inPlace && oth.st === o.st) continue;
-        if (o.mat === M_KEG) { if (dv > KEG_V && !o.fuseKeg && !o.mag) blockKill(o, o.side === credit ? 2 : credit, K_CRUSH); continue; }      // 火藥桶摔得太重、被重的東西砸到：爆（接著引信的那幾桶包著鐵箍，只有火點得著）
+        if (o.mat === M_KEG) { if (dv > KEG_V && !o.fuseKeg && !o.mag) blockKill(o, crOf(o.side, credit), K_CRUSH); continue; }      // 火藥桶摔得太重、被重的東西砸到：爆（接著引信的那幾桶包著鐵箍，只有火點得著）
         // 倒下來的石碑砸進城裡：整塊石碑的重量砸上去（石碑之間、石碑砸地面不算）
-        { const oth = k ? r.a : r.b; if (oth && oth.isBlock && oth.dom && !oth.dead && !o.dom && o.side < 2 && r.vn > 3 && !(S.time < (o.domCd || 0))) { o.domCd = S.time + 0.5; blockHurt(o, oth.mass * r.vn * 0.5, K_CRUSH, credit === o.side ? 2 : credit, r.x, r.y); if (o.dead) continue; } }
+        { const oth = k ? r.a : r.b; if (oth && oth.isBlock && oth.dom && !oth.dead && !o.dom && o.side < 2 && r.vn > 3 && !(S.time < (o.domCd || 0))) { o.domCd = S.time + 0.5; blockHurt(o, oth.mass * r.vn * 0.5, K_CRUSH, crOf(o.side, credit), r.x, r.y); if (o.dead) continue; } }
         // 吊鐘、吊燈掉下來砸到東西：整個重量砸上去，屋頂、樓板一砸就穿
         // （只砸得穿屋頂、柱子這種一塊一塊的，樓板、長樑不算；一口鐘最多砸穿兩樣東西，不會一路鑽到底）
-        { const oth = k ? r.a : r.b; if (oth && oth.isBlock && oth.hang && (oth.hangFree || oth.body.getLinearVelocity().y < -4) && !oth.dead && oth !== o && r.vn > 4 && o.st !== S.rubble && !o.hang && !o.seg && (oth.crashN || 0) < 2) { oth.crashN = (oth.crashN || 0) + 1; const by = oth.hitBy !== undefined ? oth.hitBy : o.side === credit ? 2 : credit; blockHurt(o, oth.mass * r.vn * 0.55, K_CRUSH, by, r.x, r.y); if (o.dead) continue; } }
+        { const oth = k ? r.a : r.b; if (oth && oth.isBlock && oth.hang && (oth.hangFree || oth.body.getLinearVelocity().y < -4) && !oth.dead && oth !== o && r.vn > 4 && o.st !== S.rubble && !o.hang && !o.seg && (oth.crashN || 0) < 2) { oth.crashN = (oth.crashN || 0) + 1; const by = oth.hitBy !== undefined ? oth.hitBy : crOf(o.side, credit); blockHurt(o, oth.mass * r.vn * 0.55, K_CRUSH, by, r.x, r.y); if (o.dead) continue; } }
         // 投石兵的大石頭、千斤鐵砣：第一下撞到的那一塊吃 dmg（千斤鐵砣砸得越快越痛：從門的出口高高地砸下來）；古藤（第二十一關）：砸下去的那一點附近的藤震斷
         if (o.boulder) { if (!o.bHit && o.bFly && !o.bIn) { o.bHit = 1; const oth = k ? r.a : r.b; ev('thunk', r.x, r.y, r.J); if (oth && oth.bigBell) bellPush(o.bSide, o.bW.dmg * o.bMul * 1.5); if (oth && oth.isBlock && !oth.dead && oth !== o) { if (S.lv.vines) vinesNear(r.x, r.y, 1.8, o.bSide); blockHurt(oth, o.bW.dmg * o.bMul * (o.weight ? clamp(r.vn / 30, 0.6, 1.7) : 1), K_HEAVY, o.bSide, r.x, r.y); } else if (oth && oth.isBeast) beastHurt(oth, o.bW.dmg * o.bMul, K_HEAVY, o.bSide, r.x, r.y); else if (oth && oth.isUnit && oth.alive && oth.side !== o.bSide) hurtUnit(oth, o.bW.ud * o.bMul, o.bSide, K_CRUSH); } continue; }
         const d = (dv - (MAT[o.mat].imp || IMP_V0)) * IMP_K * MAT[o.mat].frag * (o.impK || 1);
-        if (d > 0) blockHurt(o, Math.min(d, (o.seg ? o.segM : o.hm) * 0.9 + 6), K_CRUSH, o.side === credit ? 2 : credit, r.x, r.y);
+        if (d > 0) blockHurt(o, Math.min(d, (o.seg ? o.segM : o.hm) * 0.9 + 6), K_CRUSH, crOf(o.side, credit), r.x, r.y);
       } else if (o.alive) {
         // 屋瓦砸在兵（或魔王）頭上：瓦是脆的，當場碎掉、順著頭兩邊滑下去。該痛的照痛（下面照撞擊的力道算），
         // 但不會整片屋頂完好地蓋在頭上、一路把人壓到扁——頂樓的兵不該因為亭子的柱子斷了就必死
         // （屋頂還好好的在原位、是兵自己被震得跳起來撞到的不算：屋頂不會因為這樣就碎）
-        { const oth = k ? r.a : r.b; if (oth && oth.isBlock && oth.mat === M_ROOF && !oth.dead && !oth.frag && (k ? -r.ny : r.ny) > 0.3 && roofDown(oth)) blockKill(oth, oth.side === credit ? 2 : credit, K_CRUSH); }
+        { const oth = k ? r.a : r.b; if (oth && oth.isBlock && oth.mat === M_ROOF && !oth.dead && !oth.frag && (k ? -r.ny : r.ny) > 0.3 && roofDown(oth)) blockKill(oth, crOf(oth.side, credit), K_CRUSH); }
         if (!o.alive) continue;
         if (o.def.big) {
           // 魔王皮厚：摔不死。但是摔一層、被掉下來的屋頂或樓板砸到頭，每一下至少扣半成血（一下之後隔一會才會再算）。
@@ -473,14 +476,14 @@ function physStep(dt) {
           // （法線由 a 指向 b：魔王是 a 的話，對方在上面 = 法線朝上；魔王是 b 就反過來。從正側面撞過來的不算「砸到頭」）
           const oth = k ? r.a : r.b, top = oth && oth.isBlock && oth.mass >= 12 && (k ? -r.ny : r.ny) > 0.5 && r.y > o.body.getPosition().y + o.bh * 0.2;
           const d = (dv - (top ? BOSS_V1 : BOSS_V0)) * UIMP_K;
-          if (d > 0 && !(S.time < o.crushCd)) { o.crushCd = S.time + 0.7; hurtUnit(o, clamp(d * 0.9, o.hpMax * 0.05, o.hpMax * 0.12), o.side === credit ? 2 : credit, K_CRUSH); }
+          if (d > 0 && !(S.time < o.crushCd)) { o.crushCd = S.time + 0.7; hurtUnit(o, clamp(d * 0.9, o.hpMax * 0.05, o.hpMax * 0.12), crOf(o.side, credit), K_CRUSH); }
         } else {
           // 摔下來、被砸到：很痛，但一下最多扣四成血（城塌了、被轟下城，人還在，站起來接著打）
           if (o.thrown) { o.thrown = 0; continue; }          // 被機關巨獸甩出去的：咬那一下已經扣過了，落地不再扣
           if (o.def.fly && flying(o)) continue;          // 第三十五關：飛兵自己飛上石台，落地不算摔
           { const oth = k ? r.a : r.b; if (oth && oth.weight) continue; }          // 千斤鐵砣砸到：砸中那一下（ud）已經扣過了，不再照撞擊算一次
           const d = (dv - UIMP_V0) * UIMP_K;
-          if (d > 0) hurtUnit(o, Math.min(d, o.hpMax * UNIT_FALL_MAX), o.side === credit ? 2 : credit, K_CRUSH);
+          if (d > 0) hurtUnit(o, Math.min(d, o.hpMax * UNIT_FALL_MAX), crOf(o.side, credit), K_CRUSH);
         }
       }
     }

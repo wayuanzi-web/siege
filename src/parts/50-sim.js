@@ -998,6 +998,7 @@ function rocksVsShields() {
 /* ---------- 技能 ---------- */
 function simSkill(side, name) {
   if (S.state !== 'play') return false;
+  if (S.lv.simul && name === 'shield' && S.phase !== 'aim' && !S.team[side].shield.on) return false;          // 第三十三關：兩邊同時開火，護罩要在開火之前開
   const T = S.team[side];
   if (name === 'ult') {
     // 連珠：下一次開火時每個兵打三輪。再按一次取消
@@ -1020,7 +1021,7 @@ function simAim(side, vx, vy) { if (!(vx === vx) || !(vy === vy)) return; const 
 
 /* ---------- 回合 ---------- */
 function startTurn(side) {
-  S.turn = side; S.phase = 'aim'; S.phaseT = 0; S.quietT = 0; S.chain = 0;
+  S.turn = side; S.phase = 'aim'; S.phaseT = 0; S.quietT = 0; S.chain = 0; S.chain2 = [0, 0];
   if (S.boss) { const bu = bossUnit(); if (bu && bu.alive) { if (side === 0) S.boss.hp0 = bu.hp; else if (S.round === 1) bossSay(bossLines().intro); } }
   const T = S.team[side];
   if (T.shield.on) { T.shield.on = false; ev('shieldoff', side); }
@@ -1142,6 +1143,7 @@ function headClearUnit(u, force) {
   return false;
 }
 function chainNote() {
+  if (S.lv.simul) { S.chain = S.chain2[0]; for (const sd of [0, 1]) { const n = S.chain2[sd]; if (sd === 0 && n > S.stat.chain) S.stat.chain = n; if (n >= 6) { const T = S.team[sd]; T.ult.c = Math.min(T.ult.need, T.ult.c + Math.min(18, n * 0.6) * ultK(sd)); ev('chain', n, sd); } } return; }          // 第三十三關：兩邊的連鎖各算各的
   if (S.turn === 0 && S.chain > S.stat.chain) S.stat.chain = S.chain;
   if (S.chain >= 6) { const T = S.team[S.turn]; T.ult.c = Math.min(T.ult.need, T.ult.c + Math.min(18, S.chain * 0.6) * ultK(S.turn)); ev('chain', S.chain, S.turn); }
 }
@@ -1184,7 +1186,7 @@ function roundEnd() {
   if (S.nfrag > FRAG_KEEP) { for (const b of S.blocks) { if (S.nfrag <= FRAG_KEEP) break; if (b.frag && !b.dead) { blockKill(b, 2, K_CRUSH, true); wait = true; } } }
   S.hz = 0;
   if (S.marks.length) { const volc = S.marks[0].volc; for (const m of S.marks) dropRock(m.x, m.big, m.volc); S.marks.length = 0; wait = true; S.hz = 1; ev('rumble', volc ? 1 : 0); }
-  if (wait) { S.phase = 'hazard'; S.phaseT = 0; S.quietT = 0; S.chain = 0; S.vol++; } else roundStart();
+  if (wait) { S.phase = 'hazard'; S.phaseT = 0; S.quietT = 0; S.chain = 0; S.chain2 = [0, 0]; S.vol++; } else roundStart();
 }
 function roundStart() {
   S.round++;
@@ -1384,7 +1386,7 @@ function simInit(idx, up, seed, diff, opts) {
   S.phase = 'intro'; S.turn = 0; S.round = 0; S.phaseT = 0; S.quietT = 0; S.vq.length = 0; S.vqi = 0;
   SH.n = 0; SH.cnt[0] = SH.cnt[1] = SH.cnt[2] = 0;
   S.structs = []; S.blocks = []; S.balls = []; S.units = []; S.gates = []; S.gsp = []; S.objs = []; S.marks = []; S.pend = []; S.bitUse.fill(0);
-  S.wind = 0; S.gust = null; S.rage = 1; S.sudden = false; S.nburn = 0; S.burnT = 0; S.chain = 0; S.chainT = -99; S.vol = 0; S.nfrag = 0; S.bid = 0; S.hz = 0; S.endBar[0] = S.endBar[1] = 0; S.flags = [null, null];
+  S.wind = 0; S.gust = null; S.rage = 1; S.sudden = false; S.nburn = 0; S.burnT = 0; S.chain = 0; S.chain2 = [0, 0]; S.chainT = -99; S.vol = 0; S.nfrag = 0; S.bid = 0; S.hz = 0; S.endBar[0] = S.endBar[1] = 0; S.flags = [null, null];
   S.gpts = lv.ground || null; S.voids = lv.voids || null; S.soil = lv.soil ? soilMake(lv.soil) : null; if (S.soil) S.gpts = soilPts(); S.deep = null; S.gk = lv.space ? lv.space.gk : 1; S.stars = []; S.flip = null; S.quake = null; S.cannon = null; S.dragon = null; S.tele = null; S.gears = null; S.astro = null; S.nanchor = 0; S.boostReq = [false, false];          // gk：第二十八關太空裡砲彈的重力；soil：第三十一關炸得出坑的黃土（54-soil）
   S.ropes = []; S.welds = []; S.pivots = []; S.pins = []; S.plats = []; S.pulleys = []; S.rotors = []; S.rollers = []; S.bell = null; S.doms = []; S.drops = []; S.water = lv.water ? Object.assign({ rho: 0.85, cur: 2.2 }, lv.water) : null;
   envInit();          // 第三篇的環境（潮汐……）

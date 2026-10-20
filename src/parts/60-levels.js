@@ -632,7 +632,7 @@ const LEVELS = [
     ground: [[-46, 0], [158, 0]],
     extra: [{ castle: 'WALLMID', x: MID }],
     me: { crew: ['interceptor', 'smoker', 'bomb', 'rocket', 'interceptor', 'drill'] },
-    foe: { crew: ['interceptor', 'bomb', 'smoker', 'rocket', 'bolt', 'interceptor'], hp: 1.0, dmg: 1.12, open: 0.55, ai: { err: 2.8, think: 1.1, gate: 0, hate: 0, skill: 0.6, sap: 0.6, warm: 1.6 } },
+    foe: { crew: ['interceptor', 'bomb', 'smoker', 'rocket', 'bolt', 'interceptor'], hp: 1.0, dmg: 0.98, open: 0.55, ai: { err: 2.8, think: 1.1, gate: 0, hate: 0, skill: 0.6, sap: 0.6, warm: 1.6 } },
     wind: { max: 4, at: 2 },
     sudden: 12
   },
@@ -647,7 +647,7 @@ const LEVELS = [
     voids: [[-60, -0.8], [114.8, 170]],          // 敵城那一邊的冰面多兩公尺（你先開火：不然誰先打誰就贏）
     floe: { th: 1.4, lip: 1.2, edge: [-0.8, 114.8] },
     me: { crew: ['pusher', 'anchorman', 'bomb', 'rocket', 'pusher', 'ice'] },
-    foe: { crew: ['pusher', 'anchorman', 'bomb', 'anchorman', 'rocket', 'pusher'], hp: 1.0, dmg: 1.55, open: 0.55, ai: { err: 2.8, think: 1.1, gate: 0, hate: 0, skill: 0.6, sap: 0.6, warm: 1.6 } },
+    foe: { crew: ['pusher', 'anchorman', 'bomb', 'rocket', 'bolt', 'pusher'], hp: 1.0, dmg: 2.05, open: 0.55, ai: { err: 2.8, think: 1.1, gate: 0, hate: 0, skill: 0.6, sap: 0.6, warm: 1.6 } },
     wind: { max: 3, at: 2 },
     sudden: 12
   },
